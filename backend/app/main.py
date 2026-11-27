@@ -7,6 +7,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
 
+from app.auth import routes as auth_routes
+from app.auth.login import LoginAttempts, RateLimiter
 from app.config import Settings, get_settings
 from app.db import build_engine
 from app.logs import configure_logging
@@ -34,6 +36,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = settings
     app.state.engine = engine
+    app.state.login_attempts = LoginAttempts()
+    app.state.sign_in_limiter = RateLimiter(settings.sign_in_attempts_per_minute, 60)
 
     @app.middleware("http")
     async def log_request(
@@ -53,4 +57,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return response
 
     app.include_router(system.router)
+    app.include_router(auth_routes.router)
     return app

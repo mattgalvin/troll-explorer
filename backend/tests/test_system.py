@@ -61,8 +61,11 @@ def test_foreign_keys_are_enforced(tmp_path: Path) -> None:
     engine.dispose()
 
 
-def test_migrations_apply_and_revert(tmp_path: Path) -> None:
+def test_migrations_apply_revert_and_match_the_models(tmp_path: Path) -> None:
+    url = f"sqlite:///{tmp_path / 'test.db'}"
     config = Config(Path(__file__).resolve().parents[1] / "alembic.ini")
-    config.set_main_option("sqlalchemy.url", f"sqlite:///{tmp_path / 'test.db'}")
+    config.set_main_option("sqlalchemy.url", url)
     command.upgrade(config, "head")
+    command.check(config)  # fails if the models and migrations have drifted apart
     command.downgrade(config, "base")
+    command.upgrade(config, "head")
