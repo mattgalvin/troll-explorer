@@ -166,6 +166,21 @@ class Library:
     async def all_photos(self, user_id: int, album_id: str) -> list[AlbumPhoto]:
         return (await self.all_photos_in_catalog(user_id, album_id))[1]
 
+    async def album_contents(self, user_id: int, album_id: str) -> tuple[str, list[AlbumPhoto]]:
+        """Like all_photos_in_catalog, but an album that has been deleted is simply empty."""
+        try:
+            return await self.all_photos_in_catalog(user_id, album_id)
+        except NotFound:
+            return await self._client.catalog_id(user_id), []
+
+    async def asset_exists(self, user_id: int, asset_id: str) -> bool:
+        catalog = await self._client.catalog_id(user_id)
+        try:
+            await self._client.get(user_id, f"catalogs/{catalog}/assets/{check_id(asset_id)}")
+        except NotFound:
+            return False
+        return True
+
     async def image(self, user_id: int, asset_id: str, size: Size) -> bytes:
         """A rendition with embedded metadata removed. Held in memory only."""
         catalog = await self._client.catalog_id(user_id)

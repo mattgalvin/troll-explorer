@@ -36,12 +36,12 @@ Region = Annotated[Annotated[str, Field(max_length=120)] | None, blank_is_none]
 Title = Annotated[Annotated[str, Field(max_length=200)] | None, blank_is_none]
 Url = Annotated[Annotated[str, Field(max_length=500)] | None, blank_is_none]
 Story = Annotated[Annotated[str, Field(max_length=20000)] | None, blank_is_none]
+Caption = Annotated[Annotated[str, Field(max_length=500)] | None, blank_is_none]
 
 
-class NewTroll(BaseModel):
-    """A troll and its first visit, created together from one album."""
+class TrollFields(BaseModel):
+    """The details of a troll that the owner can set and change."""
 
-    album_id: Identifier
     name: Name
     latitude: Latitude
     longitude: Longitude
@@ -51,11 +51,6 @@ class NewTroll(BaseModel):
     year_built: Annotated[int, Field(ge=1900, le=2100)] | None = None
     official_url: Url = None
     status: TrollStatus = "unknown"
-    visit_date: date
-    title: Title = None
-    story: Story = None
-    photo_ids: Annotated[list[Identifier], Field(max_length=MAX_PHOTOS)] = []
-    cover_photo_id: Identifier | None = None
 
     @field_validator("official_url")
     @classmethod
@@ -66,13 +61,56 @@ class NewTroll(BaseModel):
                 raise ValueError("Enter a web address starting with http:// or https://")
         return value
 
+
+class VisitFields(BaseModel):
+    visit_date: date
+    title: Title = None
+    story: Story = None
+
+
+def _check_selection(ids: list[str], cover: str | None) -> None:
+    if len(set(ids)) != len(ids):
+        raise ValueError("A photo is selected twice")
+    if cover and cover not in ids:
+        raise ValueError("The cover must be one of the selected photos")
+
+
+class NewVisit(VisitFields):
+    """A visit made from one album."""
+
+    album_id: Identifier
+    photo_ids: Annotated[list[Identifier], Field(max_length=MAX_PHOTOS)] = []
+    cover_photo_id: Identifier | None = None
+
     @model_validator(mode="after")
-    def consistent_photos(self) -> "NewTroll":
-        if len(set(self.photo_ids)) != len(self.photo_ids):
-            raise ValueError("A photo is selected twice")
-        if self.cover_photo_id and self.cover_photo_id not in self.photo_ids:
-            raise ValueError("The cover must be one of the selected photos")
+    def consistent_photos(self) -> "NewVisit":
+        _check_selection(self.photo_ids, self.cover_photo_id)
         return self
+
+
+class NewTroll(NewVisit, TrollFields):
+    """A troll and its first visit, created together from one album."""
+
+
+class PhotoChoice(BaseModel):
+    asset_id: Identifier
+    caption: Caption = None
+
+
+class PhotoSelection(BaseModel):
+    """A visit's photos, in display order."""
+
+    photos: Annotated[list[PhotoChoice], Field(max_length=MAX_PHOTOS)]
+    cover_asset_id: Identifier | None = None
+
+    @model_validator(mode="after")
+    def consistent_photos(self) -> "PhotoSelection":
+        _check_selection([p.asset_id for p in self.photos], self.cover_asset_id)
+        return self
+
+
+class AlbumChoice(BaseModel):
+    album_id: Identifier
 
 
 class DuplicateQuery(BaseModel):
@@ -106,10 +144,13 @@ class VisitPhoto(BaseModel):
     asset_id: str
     is_cover: bool
     captured_at: str | None
+    caption: str | None
+    available: bool  # false once the photo has gone from Lightroom
 
 
 class VisitDetail(BaseModel):
     id: str
+    album_id: str
     visit_date: date
     title: str | None
     story: str | None
@@ -129,3 +170,36 @@ class TrollDetail(BaseModel):
     official_url: str | None
     status: TrollStatus
     visits: list[VisitDetail]
+
+
+class TrollSummary(BaseModel):
+    """One troll on the owner's map."""
+
+    id: int
+    name: str
+    latitude: float
+    longitude: float
+    country: str | None
+    visited: bool
+
+
+class VisitSummary(BaseModel):
+    id: str
+    troll_id: int
+    troll_name: str
+    country: str | None
+    visit_date: date
+    title: str | None
+    state: str
+    cover_asset_id: str | None
+    photo_count: int
+
+
+class VisitList(BaseModel):
+    visits: list[VisitSummary]
+    countries: list[str]  # every country among the owner's visits, for the filter
+
+
+class VisitPage(VisitDetail):
+    troll_id: int
+    troll_name: str

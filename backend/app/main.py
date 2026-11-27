@@ -22,6 +22,7 @@ from app.lightroom.library import Library
 from app.logs import configure_logging
 from app.routes import system
 from app.trolls import routes as troll_routes
+from app.visits import routes as visit_routes
 
 logger = logging.getLogger("app.request")
 
@@ -82,5 +83,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(auth_routes.router)
     app.include_router(lightroom_routes.router)
     app.include_router(troll_routes.router)
+    app.include_router(visit_routes.router)
     app.add_exception_handler(LightroomError, lightroom_routes.lightroom_error)
     return app
