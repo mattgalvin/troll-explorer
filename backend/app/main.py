@@ -1,16 +1,23 @@
 """Application factory."""
 
 import logging
+import ssl
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
+import httpx
 from fastapi import FastAPI, Request, Response
 
 from app.auth import routes as auth_routes
 from app.auth.login import LoginAttempts, RateLimiter
 from app.config import Settings, get_settings
 from app.db import build_engine
+from app.lightroom import routes as lightroom_routes
+from app.lightroom.client import LightroomClient
+from app.lightroom.connection import Connections
+from app.lightroom.errors import LightroomError
+from app.lightroom.library import Library
 from app.logs import configure_logging
 from app.routes import system
 
@@ -21,10 +28,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level)
     engine = build_engine(settings.database_url)
+    # Certificates are always verified; a custom bundle only adds trusted authorities
+    tls = ssl.create_default_context()
+    if settings.ca_bundle:
+        tls.load_verify_locations(settings.ca_bundle)
+    http = httpx.AsyncClient(timeout=30, verify=tls, follow_redirects=False)
+    connections = Connections(engine, settings, http)
+    lightroom = LightroomClient(http, connections, settings.adobe_client_id)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         yield
+        await http.aclose()
         engine.dispose()
 
     app = FastAPI(
@@ -36,6 +51,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = settings
     app.state.engine = engine
+    app.state.connections = connections
+    app.state.library = Library(lightroom, connections)
+    app.state.adobe_attempts = LoginAttempts()
     app.state.login_attempts = LoginAttempts()
     app.state.sign_in_limiter = RateLimiter(settings.sign_in_attempts_per_minute, 60)
 
@@ -49,7 +67,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "request",
             extra={
                 "method": request.method,
-                "path": request.url.path,  # never the query string
+                # The route pattern keeps Lightroom identifiers out of the log; never the query
+                "path": getattr(request.scope.get("route"), "path", request.url.path),
                 "status": response.status_code,
                 "duration_ms": round((time.perf_counter() - started) * 1000, 1),
             },
@@ -58,4 +77,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(system.router)
     app.include_router(auth_routes.router)
+    app.include_router(lightroom_routes.router)
+    app.add_exception_handler(LightroomError, lightroom_routes.lightroom_error)
     return app

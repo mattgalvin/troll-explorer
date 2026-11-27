@@ -32,6 +32,23 @@ Only one Google account can sign in. To set it up:
 
 If you already have an `.env`, add these three lines to it.
 
+## Adobe Lightroom
+
+1. In the [Adobe Developer Console](https://developer.adobe.com/console), use a project with the
+   Lightroom API and an **OAuth Web App** credential whose redirect URI is
+   `https://localhost:8443/callback`.
+2. In `.env`, set `ADOBE_CLIENT_ID` and `ADOBE_CLIENT_SECRET`.
+3. Create a key and set it as `TOKEN_ENCRYPTION_KEY`:
+
+   ```bash
+   (cd backend && uv run python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())")
+   ```
+
+4. Restart, sign in, open **Lightroom** and choose **Connect Lightroom**.
+
+Disconnecting deletes the stored tokens. Nothing in the Lightroom library is ever changed, and no
+images are saved by the application.
+
 ## Run
 
 ```bash

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Approved, v1.0; phase 0 complete, phase 1 in review |
+| Status | Approved, v1.0; phases 0 and 1 complete, phase 2 in review |
 | Date | 2026-11-27 |
 | Based on | [requirements.md](requirements.md), approved v1.1 |
 
@@ -143,6 +143,7 @@ Certificate verification stays on, as the probe run succeeded with it. A custom 
 ### Phase 2: Lightroom connection and browsing
 
 - First, confirm that listing album assets can return capture date and location in bulk, avoiding one request per photo. Also check folder listing and a large album.
+  - *Result (2026-11-27):* `embed=asset` returns capture date, location and dimensions with the listing. Albums of up to 84 photos came back in one request in under a second. The library has 273 albums and folders.
 - Connect, disconnect, encrypted token storage, refresh, lapsed state and reconnect.
 - Folder and album browser starting at the troll folder; album photo grid with paging.
 - Owner image delivery, placeholders, error and rate-limit handling.

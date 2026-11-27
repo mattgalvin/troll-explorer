@@ -53,6 +53,10 @@ def require_session(request: Request, db: Database) -> UserSession:
                 UserSession.token_hash == _hash(token), UserSession.expires_at > utc_now()
             )
         )
+        # End the read now, which returns the database connection to the pool. Routes go on to
+        # wait for Lightroom, and a page of images would otherwise hold every connection while
+        # the event loop blocks waiting for one more.
+        db.commit()
     # Checked on every request, so changing OWNER_EMAIL ends the old owner's access
     if found is None or not request.app.state.settings.is_owner(found.user.email):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Sign in required")
