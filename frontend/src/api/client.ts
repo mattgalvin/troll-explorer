@@ -4,6 +4,8 @@ export class ApiError extends Error {
     /** The server's machine-readable reason, when it sends one */
     public code?: string,
     detail?: string,
+    /** The whole problem report */
+    public data?: Record<string, unknown>,
   ) {
     super(detail ?? `Request failed with HTTP ${status}`)
   }
@@ -27,7 +29,7 @@ export async function api<T>(path: string, { method, body, csrfToken }: Options 
   if (!response.ok) {
     const problem = (await response.json().catch(() => ({}))) as Record<string, unknown>
     const text = (value: unknown) => (typeof value === 'string' ? value : undefined)
-    throw new ApiError(response.status, text(problem.code), text(problem.detail))
+    throw new ApiError(response.status, text(problem.code), text(problem.detail), problem)
   }
   return (response.status === 204 ? undefined : await response.json()) as T
 }

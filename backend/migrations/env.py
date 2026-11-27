@@ -4,6 +4,7 @@ from app.auth import models  # noqa: F401  (registers the tables)
 from app.config import get_settings
 from app.db import Base, build_engine
 from app.lightroom import models as lightroom_models  # noqa: F401
+from app.trolls import models as troll_models  # noqa: F401  (includes visits)
 
 # Tests pass their own database address; otherwise it comes from the settings
 url = context.config.get_main_option("sqlalchemy.url") or get_settings().database_url

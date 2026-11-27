@@ -1,20 +1,16 @@
-import { Anchor, Button, Loader, Modal, SimpleGrid, Stack, Text, Title } from '@mantine/core'
+import { Anchor, Button, Loader, SimpleGrid, Stack, Text, Title } from '@mantine/core'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { type Photo, useAlbumPhotos } from '../api/lightroom'
+import { describePhoto } from '../api/describe'
+import { useAlbumPhotos } from '../api/lightroom'
 import { LightroomImage } from '../components/LightroomImage'
+import { PhotoViewer, type Viewed } from '../components/PhotoViewer'
 import { Problem } from '../components/Problem'
-
-/** Capture times have no reliable time zone, so only the calendar date is shown. */
-function describe(photo: Photo, number: number) {
-  const date = photo.captured_at?.slice(0, 10)
-  return date ? `Photo ${number}, taken ${date}` : `Photo ${number}`
-}
 
 export function AlbumPage() {
   const { albumId = '' } = useParams()
   const query = useAlbumPhotos(albumId)
-  const [open, setOpen] = useState<{ photo: Photo; label: string } | null>(null)
+  const [open, setOpen] = useState<Viewed | null>(null)
 
   if (query.isPending) return <Loader aria-label="Reading the album" />
   if (!query.data) {
@@ -40,7 +36,7 @@ export function AlbumPage() {
       {photos.length === 0 && !query.hasNextPage && <Text>This album has no photos.</Text>}
       <SimpleGrid cols={{ base: 2, sm: 3, md: 4 }} spacing="xs">
         {photos.map((photo, index) => {
-          const label = describe(photo, index + 1)
+          const label = describePhoto(photo.captured_at, index + 1)
           return (
             <LightroomImage
               key={photo.id}
@@ -48,7 +44,7 @@ export function AlbumPage() {
               size="thumbnail2x"
               alt={label}
               height={180}
-              onClick={() => setOpen({ photo, label })}
+              onClick={() => setOpen({ assetId: photo.id, label })}
             />
           )
         })}
@@ -63,24 +59,7 @@ export function AlbumPage() {
           Show more photos
         </Button>
       )}
-      <Modal
-        opened={open !== null}
-        onClose={() => setOpen(null)}
-        size="xl"
-        title={open?.label}
-        closeButtonProps={{ 'aria-label': 'Close' }}
-      >
-        {open && (
-          <LightroomImage
-            key={open.photo.id}
-            assetId={open.photo.id}
-            size="1280"
-            alt={open.label}
-            height="70vh"
-            fit="contain"
-          />
-        )}
-      </Modal>
+      <PhotoViewer photo={open} onClose={() => setOpen(null)} />
     </Stack>
   )
 }

@@ -34,7 +34,13 @@ export function LightroomPage({ account }: { account: Account }) {
       ) : (
         <>
           <ConnectionPanel account={account} connection={connection.data} />
-          {connection.data.status === 'connected' && <FolderBrowser folderId={folderId} />}
+          {connection.data.status === 'connected' && (
+            <FolderBrowser
+              folderId={folderId}
+              folderLink={(id) => `/lightroom/folders/${encodeURIComponent(id)}`}
+              albumLink={(id) => `/lightroom/albums/${encodeURIComponent(id)}`}
+            />
+          )}
         </>
       )}
     </Stack>

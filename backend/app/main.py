@@ -1,5 +1,6 @@
 """Application factory."""
 
+import asyncio
 import logging
 import ssl
 import time
@@ -20,6 +21,7 @@ from app.lightroom.errors import LightroomError
 from app.lightroom.library import Library
 from app.logs import configure_logging
 from app.routes import system
+from app.trolls import routes as troll_routes
 
 logger = logging.getLogger("app.request")
 
@@ -54,6 +56,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.connections = connections
     app.state.library = Library(lightroom, connections)
     app.state.adobe_attempts = LoginAttempts()
+    app.state.save_lock = asyncio.Lock()
     app.state.login_attempts = LoginAttempts()
     app.state.sign_in_limiter = RateLimiter(settings.sign_in_attempts_per_minute, 60)
 
@@ -78,5 +81,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(system.router)
     app.include_router(auth_routes.router)
     app.include_router(lightroom_routes.router)
+    app.include_router(troll_routes.router)
     app.add_exception_handler(LightroomError, lightroom_routes.lightroom_error)
     return app

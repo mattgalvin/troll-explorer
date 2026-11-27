@@ -16,6 +16,7 @@ Size = Literal["thumbnail2x", "640", "1280", "2048"]
 ALBUM_SUBTYPES = {"collection", "project"}
 CACHE_SECONDS = 60
 PHOTOS_PER_PAGE = 60
+SUMMARY_PAGE = 500  # the largest page Lightroom allows
 
 
 @dataclass(frozen=True)
@@ -35,6 +36,33 @@ class Photo:
     width: int | None
     height: int | None
     has_location: bool
+
+
+@dataclass(frozen=True)
+class AlbumPhoto:
+    """A photo with its position, which is kept out of the browsing responses."""
+
+    photo: Photo
+    latitude: float | None
+    longitude: float | None
+
+
+def to_album_photo(entry: dict[str, Any]) -> AlbumPhoto | None:
+    photo = to_photo(entry)
+    if photo is None:
+        return None
+    latitude = longitude = None
+    if photo.has_location:
+        location = entry["asset"]["payload"]["location"]
+        latitude, longitude = float(location["latitude"]), float(location["longitude"])
+    return AlbumPhoto(photo, latitude, longitude)
+
+
+def _coordinates_valid(location: dict[str, Any]) -> bool:
+    return all(
+        isinstance(location.get(key), int | float) and abs(location[key]) <= limit
+        for key, limit in (("latitude", 90), ("longitude", 180))
+    )
 
 
 def to_node(resource: dict[str, Any]) -> Node | None:
@@ -64,9 +92,7 @@ def to_photo(entry: dict[str, Any]) -> Photo | None:
         captured_at=None if not captured or captured.startswith("0000") else captured,
         width=source.get("originalWidth"),
         height=source.get("originalHeight"),
-        has_location=all(
-            isinstance(location.get(k), int | float) for k in ("latitude", "longitude")
-        ),
+        has_location=_coordinates_valid(location),
     )
 
 
@@ -115,6 +141,30 @@ class Library:
         if following:
             following = self._connections.cipher().encrypt(following.encode()).decode()
         return photos, following
+
+    async def album(self, user_id: int, album_id: str) -> Node:
+        """The album, re-reading the library once in case it is new."""
+        node = (await self.nodes(user_id)).get(album_id)
+        if node is None or node.is_folder:
+            node = (await self.nodes(user_id, refresh=True)).get(album_id)
+        if node is None or node.is_folder:
+            raise NotFound()
+        return node
+
+    async def all_photos_in_catalog(
+        self, user_id: int, album_id: str
+    ) -> tuple[str, list[AlbumPhoto]]:
+        """The catalog ID and every photo in the album."""
+        catalog = await self._client.catalog_id(user_id)
+        entries = await self._client.get_all(
+            user_id,
+            f"catalogs/{catalog}/albums/{check_id(album_id)}/assets"
+            f"?embed=asset&limit={SUMMARY_PAGE}",
+        )
+        return catalog, [p for entry in entries if (p := to_album_photo(entry))]
+
+    async def all_photos(self, user_id: int, album_id: str) -> list[AlbumPhoto]:
+        return (await self.all_photos_in_catalog(user_id, album_id))[1]
 
     async def image(self, user_id: int, asset_id: str, size: Size) -> bytes:
         """A rendition with embedded metadata removed. Held in memory only."""

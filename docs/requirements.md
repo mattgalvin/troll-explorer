@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Approved, v1.1 |
+| Status | Approved, v1.2 |
 | Date | 2026-11-27 |
 | Next step | Write the implementation plan |
 
@@ -10,7 +10,7 @@ Priorities: **Must** (required for the first release), **Should** (expected, can
 
 ## 1. Purpose
 
-Troll Explorer is a web application for documenting visits to [Thomas Dambo's trolls](https://www.thomasdambo.com/). The owner records each visit with photos selected from their Adobe Lightroom account, a story, a rating and practical tips, and can publish it to a public gallery that anyone can browse without signing in.
+Troll Explorer is a web application for documenting visits to [Thomas Dambo's trolls](https://www.thomasdambo.com/). The owner records each visit with photos selected from their Adobe Lightroom account, an optional story, and can publish it to a public gallery that anyone can browse without signing in.
 
 ## 2. Scope
 
@@ -18,7 +18,7 @@ Troll Explorer is a web application for documenting visits to [Thomas Dambo's tr
 
 - Google sign-in restricted to a single owner account
 - A troll list that the owner builds up by adding trolls from Lightroom albums
-- Visit records with story, rating and tips, one per troll
+- Visit records with an optional story, one per troll
 - Connecting an Adobe Lightroom account and selecting visit photos from it
 - Publishing and unpublishing visits
 - Public gallery and public map
@@ -33,6 +33,7 @@ Troll Explorer is a web application for documenting visits to [Thomas Dambo's tr
 - Uploading photos directly to the application
 - Adding a troll without a Lightroom album, including manual entry and bulk import (possible later)
 - Private notes, per-photo location hiding and data export
+- Visit ratings and practical tips
 - Wishlist, trip planning and progress statistics
 - Offline capture or an installable app
 - Video
@@ -94,7 +95,7 @@ It is very unlikely that a troll will be logged without photos in Lightroom, so 
 | ADD-4 | Must | Prefill the visit date from the earliest capture date among all photos in the album. |
 | ADD-5 | Must | Prefill the troll location with the median latitude and median longitude of all album photos that have a location, shown as a movable map pin. |
 | ADD-6 | Must | Show the album's photos with none selected. The owner selects the photos for the visit and a cover photo (the first selected is the cover unless changed). |
-| ADD-7 | Must | One review screen holds name, location, date, photos, story, rating and tips, plus the optional troll fields (TRL-3). Only name, location and date are required. |
+| ADD-7 | Must | One review screen holds name, location, date, photos and story, plus the optional troll fields (TRL-3). Only name, location and date are required. |
 | ADD-8 | Must | If values cannot be derived (empty album, or no capture dates or locations), leave them blank for the owner to enter. |
 | ADD-9 | Must | Nothing is created until the owner saves. Saving creates the troll and the draft visit together, or neither. Cancelling creates nothing. |
 | ADD-10 | Should | Warn about a likely duplicate before saving (TRL-6). |
@@ -108,8 +109,6 @@ It is very unlikely that a troll will be logged without photos in Lightroom, so 
 | VIS-1 | Must | View, edit and delete visits. Deleting requires confirmation, removes the application's photo references and keeps the troll, which becomes unvisited. Nothing in Lightroom is changed. |
 | VIS-2 | Must | A visit belongs to exactly one troll and has a visit date (required). The first release allows one visit per troll, so a troll is either visited or not. The data model must allow several visits later. |
 | VIS-3 | Must | A visit has an optional title and a story with basic formatting (Markdown, rendered safely). |
-| VIS-4 | Must | A visit has an optional rating of 1 to 5. |
-| VIS-5 | Must | A visit has optional tips: parking, trail difficulty, walking distance or time, accessibility, and other advice. |
 | VIS-7 | Must | New visits are drafts and stay private until published. |
 | VIS-8 | Must | List the owner's visits, sortable by date and filterable by country and publication state. |
 | VIS-9 | Must | An unvisited troll offers **Add visit**, which starts by picking an album and then works like the new troll workflow, keeping the troll's existing details. |
@@ -181,7 +180,7 @@ Decision: photo location data is used to help fill in visits and is shown public
 | ID | Priority | Requirement |
 |---|---|---|
 | GAL-1 | Must | Browse published visits without signing in, newest visit first, showing cover photo, troll name, location and date. |
-| GAL-2 | Must | A visit page shows the photos, story, rating, tips, troll details and locations. |
+| GAL-2 | Must | A visit page shows the photos, story, troll details and locations. |
 | GAL-3 | Should | Filter by country or troll, and page through large result sets. |
 | GAL-4 | Could | Shared links show a title, description and image preview in messaging and social apps. This needs server-rendered page metadata and can only be fully tested once the site is on the internet. |
 | GAL-5 | Must | Credit Thomas Dambo as the artist, link to the official site, and state that Troll Explorer is an unofficial personal project. |
@@ -204,7 +203,7 @@ In the first release every troll is created with a visit, so a troll is unvisite
 |---|---|---|
 | User | Google subject ID, email, display name, created and last sign-in times | Owns trolls and visits |
 | Troll | name, latitude, longitude, description, country, region, year, link, status | Has many visits |
-| Visit | troll, Lightroom album ID, date, title, story, rating, tips, state (draft or published), publish time, public identifier | Has many photos |
+| Visit | troll, Lightroom album ID, date, title, story, state (draft or published), publish time, public identifier | Has many photos |
 | Photo | Lightroom catalog and asset IDs, caption, order, cover flag, capture time, latitude and longitude if available, dimensions | Belongs to a visit |
 | Lightroom connection | encrypted tokens, expiry, status | Belongs to a user |
 
@@ -345,3 +344,4 @@ Script: `spikes/lightroom_probe`. Sample: 50 photos from the 3 albums in the "Th
 | 2026-11-27 | Back-end framework | FastAPI |
 | 2026-11-27 | Approval | Requirements approved, including the previously proposed defaults |
 | 2026-11-27 | Phone support (replaces earlier mobile decision) | Phones are mainly for public viewing; adding trolls and selecting photos may be desktop only in the first release |
+| 2026-11-27 | Visit content (replaces earlier decision) | Photos and an optional story; no rating or tips (VIS-4 and VIS-5 withdrawn) |

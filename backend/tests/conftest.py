@@ -27,6 +27,8 @@ from app.main import create_app
 OWNER = "owner@example.com"
 ORIGIN = "https://localhost:8443"
 
+pytest_plugins = ["tests.lightroom_fakes"]
+
 
 def migrate(database_url: str, revision: str = "head") -> None:
     config = Config(Path(__file__).resolve().parents[1] / "alembic.ini")

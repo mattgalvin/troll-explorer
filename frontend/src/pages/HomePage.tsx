@@ -22,8 +22,8 @@ export function HomePage({ account }: { account: Account | null }) {
       {account ? (
         <>
           <Text>You are signed in as {account.email}.</Text>
-          <Button component={Link} to="/lightroom">
-            Browse Lightroom
+          <Button component={Link} to="/trolls/new">
+            Add new troll
           </Button>
         </>
       ) : (
