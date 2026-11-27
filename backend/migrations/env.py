@@ -16,9 +16,18 @@ if context.is_offline_mode():
 else:
     engine = build_engine(url)
     with engine.connect() as connection:
+        if engine.dialect.name == "sqlite":
+            # Rebuilding a table drops the old one, which foreign keys would forbid. The
+            # setting only takes effect outside a transaction.
+            connection.exec_driver_sql("PRAGMA foreign_keys=OFF")
+            connection.commit()
         context.configure(
             connection=connection, target_metadata=Base.metadata, render_as_batch=True
         )
         with context.begin_transaction():
             context.run_migrations()
+            if engine.dialect.name == "sqlite":
+                broken = connection.exec_driver_sql("PRAGMA foreign_key_check").fetchall()
+                if broken:
+                    raise RuntimeError("The migration would break references between rows")
     engine.dispose()

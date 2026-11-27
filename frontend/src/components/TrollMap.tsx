@@ -6,7 +6,7 @@ import { MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents } from 're
 import { Link } from 'react-router'
 import Supercluster from 'supercluster'
 import { directionsUrl } from '../api/describe'
-import { type TrollSummary, useMapSettings } from '../api/trolls'
+import { type Cover, useMapSettings } from '../api/trolls'
 import { LightroomImage } from './LightroomImage'
 import { usePhotoShape } from './usePhotoShape'
 
@@ -34,13 +34,25 @@ const group = (count: number) =>
     html: `<div style="width:38px;height:38px;border-radius:50%;background:#343a40;color:#fff;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:700">${count}</div>`,
   })
 
-function Clusters({ trolls }: { trolls: TrollSummary[] }) {
+export interface MapTroll {
+  id: string | number
+  name: string
+  latitude: number
+  longitude: number
+  visited: boolean
+  cover: Cover | null
+  /** The page the popup links to */
+  href: string
+  note: string
+}
+
+function Clusters({ trolls }: { trolls: MapTroll[] }) {
   const map = useMap()
   const [zoom, setZoom] = useState(() => map.getZoom())
   useMapEvents({ zoomend: () => setZoom(map.getZoom()) })
 
   const index = useMemo(() => {
-    const built = new Supercluster<{ troll: TrollSummary }>({
+    const built = new Supercluster<{ troll: MapTroll }>({
       radius: 50,
       maxZoom: MAX_CLUSTER_ZOOM,
     })
@@ -84,7 +96,7 @@ function Clusters({ trolls }: { trolls: TrollSummary[] }) {
   })
 }
 
-function TrollPopup({ troll }: { troll: TrollSummary }) {
+function TrollPopup({ troll }: { troll: MapTroll }) {
   const shape = usePhotoShape(troll.cover?.width, troll.cover?.height)
   // As large as fits within 220 by 240, whichever way round the photo is
   const photoWidth = Math.round(Math.min(220, 240 * shape.ratio))
@@ -104,10 +116,10 @@ function TrollPopup({ troll }: { troll: TrollSummary }) {
           />
         </Box>
       )}
-      <Anchor component={Link} to={`/trolls/${troll.id}`} fw={700}>
+      <Anchor component={Link} to={troll.href} fw={700}>
         {troll.name}
       </Anchor>
-      <Text size="sm">{troll.visited ? 'Visited' : 'Not visited'}</Text>
+      <Text size="sm">{troll.note}</Text>
       <Anchor
         size="sm"
         href={directionsUrl(troll.latitude, troll.longitude)}
@@ -121,7 +133,7 @@ function TrollPopup({ troll }: { troll: TrollSummary }) {
 }
 
 /** All the given trolls, zoomed to fit them when first shown. */
-export function TrollMap({ trolls }: { trolls: TrollSummary[] }) {
+export function TrollMap({ trolls, label }: { trolls: MapTroll[]; label: string }) {
   const settings = useMapSettings()
   const [bounds] = useState(() =>
     trolls.length ? latLngBounds(trolls.map((t) => [t.latitude, t.longitude])) : null,
@@ -134,7 +146,7 @@ export function TrollMap({ trolls }: { trolls: TrollSummary[] }) {
     )
   }
   return (
-    <Box h={480} style={{ isolation: 'isolate' }} role="group" aria-label="Map of your trolls">
+    <Box h={480} style={{ isolation: 'isolate' }} role="group" aria-label={label}>
       <MapContainer
         {...(bounds
           ? { bounds, boundsOptions: { padding: [50, 50], maxZoom: 13 } }

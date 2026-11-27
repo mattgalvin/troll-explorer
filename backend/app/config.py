@@ -26,6 +26,9 @@ class Settings(BaseSettings):
     owner_email: str = ""  # the only Google account allowed to sign in
     session_days: int = Field(default=30, ge=1, le=365)
     sign_in_attempts_per_minute: int = Field(default=20, ge=1)
+    # Per visitor, for signed-out pages
+    public_requests_per_minute: int = Field(default=240, ge=1)
+    public_images_per_minute: int = Field(default=600, ge=1)
 
     adobe_client_id: str = ""
     adobe_client_secret: SecretStr = SecretStr("")

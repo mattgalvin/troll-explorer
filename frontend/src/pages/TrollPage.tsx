@@ -1,15 +1,25 @@
-import { Alert, Anchor, Badge, Button, Group, Loader, Stack, Text, Title } from '@mantine/core'
+import { Alert, Anchor, Button, Group, Loader, Stack, Text, Title } from '@mantine/core'
 import { useState } from 'react'
 import Markdown from 'react-markdown'
 import { Link, useNavigate, useParams } from 'react-router'
 import { describePhoto, directionsUrl } from '../api/describe'
-import { type Troll, useDeleteTroll, useMissingPhotos, useTroll, type Visit } from '../api/trolls'
+import {
+  type Troll,
+  useDeleteTroll,
+  useMissingPhotos,
+  useSetTrollLocation,
+  useTroll,
+  type Visit,
+} from '../api/trolls'
 import { ConfirmDelete } from '../components/ConfirmDelete'
 import { PhotoRows, PhotoTile } from '../components/PhotoRows'
 import { LocationMap } from '../components/LocationMap'
 import { PhotoViewer } from '../components/PhotoViewer'
+import { PublishControls } from '../components/PublishControls'
+import { TrollLocationAction } from '../components/TrollLocationAction'
 
-function VisitSection({ visit }: { visit: Visit }) {
+function VisitSection({ troll, visit }: { troll: Troll; visit: Visit }) {
+  const place = useSetTrollLocation(troll.id)
   const [viewed, setViewed] = useState<number | null>(null)
   const label = (index: number) =>
     describePhoto(visit.photos[index].captured_at, index + 1) +
@@ -22,11 +32,11 @@ function VisitSection({ visit }: { visit: Visit }) {
     <Stack>
       <Group>
         <Title order={2}>{visit.title ?? 'Visit'}</Title>
-        <Badge variant="light">{visit.state === 'draft' ? 'Draft' : 'Published'}</Badge>
         <Button component={Link} to={`/visits/${visit.id}/edit`} variant="default">
           Edit visit
         </Button>
       </Group>
+      <PublishControls visitId={visit.id} state={visit.state} photoCount={visit.photos.length} />
       <Text>Visited {visit.visit_date}</Text>
       {/* react-markdown ignores raw HTML; images are left out so a story cannot load other sites */}
       {visit.story && <Markdown disallowedElements={['img']}>{visit.story}</Markdown>}
@@ -68,6 +78,23 @@ function VisitSection({ visit }: { visit: Visit }) {
         }))}
         index={viewed}
         onIndex={setViewed}
+        actions={(index) => (
+          <Group>
+            <TrollLocationAction
+              photo={visit.photos[index]}
+              label={label(index)}
+              troll={troll}
+              onSet={place.mutate}
+              pending={place.isPending}
+              size="compact-md"
+            />
+            {place.isError && (
+              <Text c="red" size="sm" role="alert">
+                The troll was not moved. Try again.
+              </Text>
+            )}
+          </Group>
+        )}
         onClose={() => setViewed(null)}
       />
     </Stack>
@@ -148,7 +175,7 @@ export function TrollPage() {
       </Group>
       {troll.visits.length === 0 && <Unvisited troll={troll} />}
       {troll.visits.map((visit) => (
-        <VisitSection key={visit.id} visit={visit} />
+        <VisitSection key={visit.id} troll={troll} visit={visit} />
       ))}
     </Stack>
   )

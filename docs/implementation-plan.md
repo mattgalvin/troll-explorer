@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | Approved, v1.0; phases 0 to 4 complete |
+| Status | Approved, v1.0; phases 0 to 4 complete, phase 5 in review |
 | Date | 2026-11-27 |
-| Based on | [requirements.md](requirements.md), approved v1.4 |
+| Based on | [requirements.md](requirements.md), approved v1.5 |
 
 ## 1. Approach
 
@@ -74,7 +74,7 @@ spikes/          throwaway investigations
 | `users` | google_sub (unique), email, display_name, last_sign_in_at |
 | `sessions` | user_id, token_hash, csrf_token, expires_at |
 | `adobe_connections` | user_id (unique), access_token_enc, refresh_token_enc, access_expires_at, catalog_id, status |
-| `trolls` | user_id, name, latitude, longitude, description, country, region, year_built, official_url, status |
+| `trolls` | user_id, public_id, name, latitude, longitude, description, country, region, year_built, official_url, status |
 | `visits` | user_id, troll_id, album_id, visit_date, title, story, state, published_at, public_id |
 | `photos` | visit_id, public_id, catalog_id, asset_id, caption, position, is_cover, captured_at, latitude, longitude, width, height, availability |
 
@@ -90,8 +90,8 @@ spikes/          throwaway investigations
 | Sign-in | `GET /auth/google/start`, `GET /auth/google/callback`, `POST /auth/logout`, `GET /api/me`, `PATCH /api/me` |
 | Lightroom (owner) | `GET /api/lightroom/connect`, `GET /callback`, `GET/DELETE /api/lightroom/connection` |
 | Albums (owner) | `GET /api/lightroom/folders/{id}`, `GET /api/lightroom/albums/{id}/summary`, `GET /api/lightroom/albums/{id}/photos`, `GET /api/lightroom/assets/{id}/{size}` |
-| Trolls (owner) | `GET /api/trolls/used-albums`, `GET /api/trolls`, `GET/PATCH/DELETE /api/trolls/{id}`, `POST /api/trolls/with-visit`, `POST /api/trolls/duplicate-check` |
-| Visits (owner) | `GET /api/visits`, `GET/PATCH/DELETE /api/visits/{id}`, `POST /api/trolls/{id}/visits`, `PUT /api/visits/{id}/photos`, `PUT /api/visits/{id}/album`, `POST /api/visits/{id}/check-photos`, `POST /api/visits/{id}/publish`, `POST /api/visits/{id}/unpublish` |
+| Trolls (owner) | `GET /api/trolls/used-albums`, `GET /api/trolls`, `GET/PATCH/DELETE /api/trolls/{id}`, `PUT /api/trolls/{id}/location`, `POST /api/trolls/with-visit`, `POST /api/trolls/duplicate-check` |
+| Visits (owner) | `GET /api/visits`, `GET/PATCH/DELETE /api/visits/{id}`, `POST /api/trolls/{id}/visits`, `PUT /api/visits/{id}/photos`, `PUT /api/visits/{id}/album`, `POST /api/visits/{id}/check-photos`, `POST /api/visits/{id}/publish`, `POST /api/visits/{id}/unpublish`, `GET /api/visits/{id}/preview` |
 | Public | `GET /api/public/visits`, `GET /api/public/visits/{public_id}`, `GET /api/public/map`, `GET /api/public/images/{photo_public_id}/{size}` |
 | System | `GET /api/health`, `GET /api/config` |
 
@@ -171,7 +171,7 @@ A read-only view of the saved troll is included, so that a used album has somewh
 - Add visit for an unvisited troll.
 - Owner map with distinct markers, clustering, visited filter, navigation link.
 
-**Covers:** TRL-1, TRL-7, VIS-1, VIS-8, VIS-9, LR-7, LR-9, LR-11 to LR-13, MAP-1, MAP-3 to MAP-5. Refinements after review added LR-14, LR-15 and MAP-6.
+**Covers:** TRL-1, TRL-7, VIS-1, VIS-8, VIS-9, LR-7, LR-9, LR-11 to LR-13, MAP-1, MAP-3 to MAP-5. Refinements after review added LR-14, LR-15, MAP-6 and TRL-10.
 **Done when:** every owner action in the requirements works, with tests for the delete rules.
 
 ### Phase 5: Publishing and public gallery
@@ -181,7 +181,7 @@ A read-only view of the saved troll is included, so that a used album has somewh
 - Uncropped thumbnails and cover photos in map popups on public pages too (LR-14, MAP-6), and the same photo viewer (LR-15).
 - Public image route with publication checks, caching and limits.
 - Photo locations, artist credit and unofficial-project notice.
-- Link previews (server-rendered page metadata), if time allows.
+- Link previews (server-rendered page metadata), if time allows. *Deferred (GAL-4 is optional and can only be fully tested once the site is online).*
 - Tests proving drafts, private fields and Lightroom identifiers cannot be reached signed out.
 
 **Covers:** PUB-1 to PUB-6, GAL-1 to GAL-5, MAP-2, IMG-3 to IMG-6, GEO-4.

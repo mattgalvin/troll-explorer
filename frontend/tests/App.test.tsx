@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { AppRoutes } from '../src/App'
+import { emptyGallery } from './render'
 
 const owner = { email: 'owner@example.com', display_name: null, csrf_token: 'token-1' }
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
@@ -11,7 +12,9 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 type Handler = (path: string, init?: RequestInit) => Response
 
 function show(path: string, handler: Handler) {
-  const fetch = vi.fn(async (input: string, init?: RequestInit) => handler(input, init))
+  const fetch = vi.fn(async (input: string, init?: RequestInit) =>
+    input.startsWith('/api/public/') ? json(emptyGallery) : handler(input, init),
+  )
   vi.stubGlobal('fetch', fetch)
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
@@ -31,7 +34,7 @@ describe('signed out', () => {
 
   it('offers Google sign-in', async () => {
     show('/', signedOut)
-    const link = await screen.findByRole('link', { name: 'Sign in with Google' })
+    const link = await screen.findByRole('link', { name: 'Sign in' })
     expect(link).toHaveAttribute('href', '/auth/google/start')
     expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument()
   })
@@ -43,13 +46,13 @@ describe('signed out', () => {
 
   it('ignores an unknown error code', async () => {
     show('/?error=constructor_x', signedOut)
-    await screen.findByRole('link', { name: 'Sign in with Google' })
+    await screen.findByRole('link', { name: 'Sign in' })
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('does not show settings', async () => {
     show('/settings', signedOut)
-    await screen.findByRole('link', { name: 'Sign in with Google' })
+    await screen.findByRole('link', { name: 'Sign in' })
     expect(screen.queryByLabelText('Public display name')).not.toBeInTheDocument()
   })
 
@@ -65,7 +68,7 @@ describe('signed in', () => {
       path === '/auth/logout' ? new Response(null, { status: 204 }) : json(owner),
     )
     fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }))
-    expect(await screen.findByRole('link', { name: 'Sign in with Google' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Sign in' })).toBeInTheDocument()
     expect(fetch).toHaveBeenCalledWith(
       '/auth/logout',
       expect.objectContaining({ method: 'POST', headers: { 'X-CSRF-Token': 'token-1' } }),
@@ -101,6 +104,6 @@ describe('signed in', () => {
   it('returns to sign-in when the session has ended', async () => {
     show('/settings', (_, init) => (init?.method === 'PATCH' ? json({}, 401) : json(owner)))
     fireEvent.click(await screen.findByRole('button', { name: 'Save' }))
-    expect(await screen.findByRole('link', { name: 'Sign in with Google' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Sign in' })).toBeInTheDocument()
   })
 })

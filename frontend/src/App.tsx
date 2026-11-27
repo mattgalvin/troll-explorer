@@ -9,7 +9,10 @@ import { EditVisitPage } from './pages/EditVisitPage'
 import { MapPage } from './pages/MapPage'
 import { VisitsPage } from './pages/VisitsPage'
 import { AlbumPage } from './pages/AlbumPage'
-import { HomePage } from './pages/HomePage'
+import { GalleryPage } from './pages/GalleryPage'
+import { PreviewPage } from './pages/PreviewPage'
+import { PublicMapPage } from './pages/PublicMapPage'
+import { PublicVisitPage } from './pages/PublicVisitPage'
 import { LightroomPage } from './pages/LightroomPage'
 import { NewTrollPage } from './pages/NewTrollPage'
 import { ReviewTrollPage } from './pages/ReviewTrollPage'
@@ -31,7 +34,9 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route element={<Layout account={account} unavailable={query.isError} />}>
-        <Route index element={<HomePage account={account} />} />
+        <Route index element={<GalleryPage />} />
+        <Route path="gallery/map" element={<PublicMapPage />} />
+        <Route path="gallery/:visitId" element={<PublicVisitPage />} />
         <Route
           path="settings"
           element={account ? <SettingsPage account={account} /> : <Navigate to="/" replace />}
@@ -62,6 +67,7 @@ export function AppRoutes() {
             <Route path="map" element={<MapPage />} />
             <Route path="visits" element={<VisitsPage />} />
             <Route path="visits/:visitId/edit" element={<EditVisitPage />} />
+            <Route path="visits/:visitId/preview" element={<PreviewPage />} />
             {['', '/folders/:folderId', '/confirm/:albumId'].map((step) => (
               <Route
                 key={step}

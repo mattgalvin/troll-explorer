@@ -9,6 +9,7 @@ import {
   useAddTroll,
   useDuplicateCheck,
 } from '../api/trolls'
+import { pointOf } from '../api/location'
 import { dateRule, toTrollFields, trollRules, trollValues } from './formValues'
 import { PhotoPicker } from './PhotoPicker'
 import { SaveFailure } from './SaveFailure'
@@ -65,7 +66,18 @@ export function NewTrollForm({ album }: { album: AlbumSummary }) {
         <LocationInputs form={form} />
 
         <Title order={2}>Photos</Title>
-        <PhotoPicker photos={album.photos} {...photos} />
+        <PhotoPicker
+          photos={album.photos}
+          {...photos}
+          location={{
+            troll: pointOf(form.values.latitude, form.values.longitude),
+            onSet: (place) => {
+              form.setValues(place)
+              form.clearFieldError('latitude')
+              form.clearFieldError('longitude')
+            },
+          }}
+        />
 
         <Title order={2}>Your visit (optional)</Title>
         <StoryInputs form={form} />

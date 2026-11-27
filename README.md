@@ -61,6 +61,12 @@ documentation is at <https://localhost:8443/api/docs>.
 Port 8443 matches the registered Adobe redirect address. Stop anything else using it, such as the
 Lightroom viewer.
 
+## Public pages
+
+The gallery (`/`), visit pages and the public map (`/gallery/map`) need no sign-in and show only
+published visits. Publish a visit from its troll page, editing page or preview. While the
+application runs locally, nobody else on the internet can reach it.
+
 ## Check
 
 ```bash

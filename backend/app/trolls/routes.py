@@ -1,6 +1,7 @@
 """Trolls: adding them from albums, reading, changing and deleting them. Owner only."""
 
 import logging
+from dataclasses import asdict
 
 from fastapi import APIRouter, HTTPException, Request, status
 from fastapi.responses import JSONResponse
@@ -17,8 +18,10 @@ from app.trolls.schemas import (
     DuplicateQuery,
     NewTroll,
     NewVisit,
+    SummaryPhoto,
     TrollDetail,
     TrollFields,
+    TrollLocation,
     TrollSummary,
 )
 from app.visits import service
@@ -60,7 +63,10 @@ async def album_summary(
         visit_date=rules.earliest_date(photos),
         latitude=location[0] if location else None,
         longitude=location[1] if location else None,
-        photos=[p.photo for p in photos],
+        photos=[
+            SummaryPhoto(**asdict(p.photo), latitude=p.latitude, longitude=p.longitude)
+            for p in photos
+        ],
         troll_id=service.albums_in_use(db, session.user_id).get(album_id),
     )
 
@@ -180,6 +186,17 @@ def update_troll(
     troll = find_troll(db, session.user_id, troll_id)
     for name, value in change.model_dump().items():
         setattr(troll, name, value)
+    db.commit()
+    return _detail(troll)
+
+
+@router.put("/api/trolls/{troll_id}/location")
+def move_troll(
+    troll_id: int, place: TrollLocation, session: CurrentSession, db: Database
+) -> TrollDetail:
+    """Change only where the troll is, such as to where one of its photos was taken."""
+    troll = find_troll(db, session.user_id, troll_id)
+    troll.latitude, troll.longitude = place.latitude, place.longitude
     db.commit()
     return _detail(troll)
 

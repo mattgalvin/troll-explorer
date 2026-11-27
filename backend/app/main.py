@@ -20,6 +20,7 @@ from app.lightroom.connection import Connections
 from app.lightroom.errors import LightroomError
 from app.lightroom.library import Library
 from app.logs import configure_logging
+from app.public import routes as public_routes
 from app.routes import system
 from app.trolls import routes as troll_routes
 from app.visits import routes as visit_routes
@@ -58,6 +59,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.library = Library(lightroom, connections)
     app.state.adobe_attempts = LoginAttempts()
     app.state.save_lock = asyncio.Lock()
+    app.state.public_limiter = RateLimiter(settings.public_requests_per_minute, 60)
+    app.state.public_image_limiter = RateLimiter(settings.public_images_per_minute, 60)
+    app.state.public_images = public_routes.ImageQueue()
     app.state.login_attempts = LoginAttempts()
     app.state.sign_in_limiter = RateLimiter(settings.sign_in_attempts_per_minute, 60)
 
@@ -84,5 +88,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(lightroom_routes.router)
     app.include_router(troll_routes.router)
     app.include_router(visit_routes.router)
+    app.include_router(public_routes.router)
     app.add_exception_handler(LightroomError, lightroom_routes.lightroom_error)
     return app

@@ -1,20 +1,24 @@
 import { Badge, Button, Checkbox, Group, Stack, Text } from '@mantine/core'
 import { useState } from 'react'
 import { describePhoto } from '../api/describe'
-import type { Photo } from '../api/lightroom'
+import type { Point } from '../api/location'
+import type { SummaryPhoto } from '../api/trolls'
 import { PhotoRows, PhotoTile } from './PhotoRows'
 import { PhotoViewer } from './PhotoViewer'
+import { TrollLocationAction } from './TrollLocationAction'
 
 interface Props {
-  photos: Photo[]
+  photos: SummaryPhoto[]
   /** In the order they were selected */
   selected: string[]
   cover: string | null
   onSelect: (selected: string[]) => void
   onCover: (id: string) => void
+  /** Offered when the troll can be placed from a photo */
+  location?: { troll: Point | null; onSet: (place: Point) => void }
 }
 
-export function PhotoPicker({ photos, selected, cover, onSelect, onCover }: Props) {
+export function PhotoPicker({ photos, selected, cover, onSelect, onCover, location }: Props) {
   const [viewed, setViewed] = useState<number | null>(null)
   const toggle = (id: string) =>
     onSelect(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id])
@@ -69,6 +73,14 @@ export function PhotoPicker({ photos, selected, cover, onSelect, onCover }: Prop
                       Make cover
                     </Button>
                   )}
+                  {location && (
+                    <TrollLocationAction
+                      photo={photo}
+                      label={label}
+                      troll={location.troll}
+                      onSet={location.onSet}
+                    />
+                  )}
                 </Group>
               </Stack>
             </PhotoTile>
@@ -84,6 +96,18 @@ export function PhotoPicker({ photos, selected, cover, onSelect, onCover }: Prop
         }))}
         index={viewed}
         onIndex={setViewed}
+        actions={
+          location &&
+          ((index) => (
+            <TrollLocationAction
+              photo={photos[index]}
+              label={describePhoto(photos[index].captured_at, index + 1)}
+              troll={location.troll}
+              onSet={location.onSet}
+              size="compact-md"
+            />
+          ))
+        }
         onClose={() => setViewed(null)}
       />
     </Stack>

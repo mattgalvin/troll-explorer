@@ -20,6 +20,8 @@ const troll = (
   longitude,
   country: null,
   visited,
+  href: `/trolls/${id}`,
+  note: visited ? 'Visited' : 'Not visited',
 })
 
 function show(trolls: ReturnType<typeof troll>[]) {
@@ -30,7 +32,7 @@ function show(trolls: ReturnType<typeof troll>[]) {
     <MantineProvider>
       <QueryClientProvider client={new QueryClient()}>
         <MemoryRouter>
-          <TrollMap trolls={trolls} />
+          <TrollMap label="Map" trolls={trolls} />
         </MemoryRouter>
       </QueryClientProvider>
     </MantineProvider>,

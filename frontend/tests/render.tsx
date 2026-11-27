@@ -11,6 +11,15 @@ export const json = (body: unknown, status = 200) => new Response(JSON.stringify
 
 export type Routes = Record<string, () => Response>
 
+export const emptyGallery = {
+  visits: [],
+  total: 0,
+  page: 1,
+  pages: 1,
+  countries: [],
+  trolls: [],
+}
+
 /** Show the signed-in application at a path, answering only the listed requests. */
 export function show(path: string, routes: Routes) {
   const fetch = vi.fn(async (input: string, init?: RequestInit) => {
@@ -18,6 +27,7 @@ export function show(path: string, routes: Routes) {
     const answer = routes[key]
     if (answer) return answer()
     if (key === 'GET /api/me') return json(owner)
+    if (key === 'GET /api/public/visits') return json(emptyGallery)
     throw new Error(`Unexpected request: ${key}`)
   })
   vi.stubGlobal('fetch', fetch)
