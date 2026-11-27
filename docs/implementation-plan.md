@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Approved, v1.0; phases 0 to 2 complete, phase 3 in review |
+| Status | Approved, v1.0; phases 0 to 3 complete, phase 4 in review |
 | Date | 2026-11-27 |
 | Based on | [requirements.md](requirements.md), approved v1.2 |
 
@@ -91,7 +91,7 @@ spikes/          throwaway investigations
 | Lightroom (owner) | `GET /api/lightroom/connect`, `GET /callback`, `GET/DELETE /api/lightroom/connection` |
 | Albums (owner) | `GET /api/lightroom/folders/{id}`, `GET /api/lightroom/albums/{id}/summary`, `GET /api/lightroom/albums/{id}/photos`, `GET /api/lightroom/assets/{id}/{size}` |
 | Trolls (owner) | `GET /api/trolls/used-albums`, `GET /api/trolls`, `GET/PATCH/DELETE /api/trolls/{id}`, `POST /api/trolls/with-visit`, `POST /api/trolls/duplicate-check` |
-| Visits (owner) | `GET /api/visits`, `GET/PATCH/DELETE /api/visits/{id}`, `POST /api/trolls/{id}/visits`, `PUT /api/visits/{id}/photos`, `PUT /api/visits/{id}/album`, `POST /api/visits/{id}/publish`, `POST /api/visits/{id}/unpublish` |
+| Visits (owner) | `GET /api/visits`, `GET/PATCH/DELETE /api/visits/{id}`, `POST /api/trolls/{id}/visits`, `PUT /api/visits/{id}/photos`, `PUT /api/visits/{id}/album`, `POST /api/visits/{id}/check-photos`, `POST /api/visits/{id}/publish`, `POST /api/visits/{id}/unpublish` |
 | Public | `GET /api/public/visits`, `GET /api/public/visits/{public_id}`, `GET /api/public/map`, `GET /api/public/images/{photo_public_id}/{size}` |
 | System | `GET /api/health`, `GET /api/config` |
 

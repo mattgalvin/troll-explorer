@@ -2,6 +2,12 @@ import { Center, Loader } from '@mantine/core'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { useAccount } from './api/account'
 import { Layout } from './components/Layout'
+import { AddVisitPage } from './pages/AddVisitPage'
+import { ChangeAlbumPage } from './pages/ChangeAlbumPage'
+import { EditTrollPage } from './pages/EditTrollPage'
+import { EditVisitPage } from './pages/EditVisitPage'
+import { MapPage } from './pages/MapPage'
+import { VisitsPage } from './pages/VisitsPage'
 import { AlbumPage } from './pages/AlbumPage'
 import { HomePage } from './pages/HomePage'
 import { LightroomPage } from './pages/LightroomPage'
@@ -45,6 +51,24 @@ export function AppRoutes() {
             />
             <Route path="trolls/new/albums/:albumId" element={<ReviewTrollPage />} />
             <Route path="trolls/:trollId" element={<TrollPage />} />
+            <Route path="trolls/:trollId/edit" element={<EditTrollPage />} />
+            {['', '/folders/:folderId', '/albums/:albumId'].map((step) => (
+              <Route
+                key={step}
+                path={`trolls/:trollId/visit${step}`}
+                element={<AddVisitPage account={account} />}
+              />
+            ))}
+            <Route path="map" element={<MapPage />} />
+            <Route path="visits" element={<VisitsPage />} />
+            <Route path="visits/:visitId/edit" element={<EditVisitPage />} />
+            {['', '/folders/:folderId', '/confirm/:albumId'].map((step) => (
+              <Route
+                key={step}
+                path={`visits/:visitId/album${step}`}
+                element={<ChangeAlbumPage account={account} />}
+              />
+            ))}
           </>
         )}
         <Route path="status" element={<StatusPage />} />

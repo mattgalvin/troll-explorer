@@ -8,10 +8,15 @@ from urllib.parse import parse_qs, urlsplit
 import httpx
 import pytest
 import respx
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
 
 from app.auth import google
 from app.lightroom import oauth
+from app.trolls.models import Troll
+from app.visits.models import Photo, Visit
 from tests.conftest import FakeGoogle
 
 API = "https://lr.adobe.io/v2"
@@ -139,3 +144,66 @@ def connect(client: TestClient) -> httpx.Response:
 def connected(signed_in: TestClient, adobe: FakeAdobe) -> TestClient:
     connect(signed_in)
     return signed_in
+
+
+def located(id: str, day: str, latitude: float, longitude: float) -> dict[str, Any]:
+    return asset(
+        id,
+        captureDate=f"{day}T10:00:00",
+        location={"latitude": latitude, "longitude": longitude},
+        importSource={"originalWidth": 600, "originalHeight": 400},
+    )
+
+
+PHOTOS = [
+    located("a1", "2026-05-02", 55.0, 12.0),
+    located("a2", "2026-05-01", 55.002, 12.002),
+    located("a3", "2026-05-03", 55.004, 12.004),
+    asset("a4"),
+]
+
+
+@pytest.fixture
+def album(router: respx.MockRouter) -> respx.Route:
+    """The "pete" album, served in two pages."""
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        if "page" in request.url.params:
+            return lr({"resources": PHOTOS[2:]})
+        assert request.url.params["limit"] == "500"
+        return lr(
+            {
+                "base": f"{API}/catalogs/cat/",
+                "resources": PHOTOS[:2],
+                "links": {"next": {"href": "albums/pete/assets?page=2"}},
+            }
+        )
+
+    route = router.get(url__regex=rf"{API}/catalogs/cat/albums/(pete|sallie)/assets")
+    route.mock(side_effect=answer)
+    return route
+
+
+def new_troll(**changes: Any) -> dict[str, Any]:
+    return {
+        "album_id": "pete",
+        "name": "Big Pete",
+        "latitude": 55.002,
+        "longitude": 12.002,
+        "visit_date": "2026-05-01",
+        "photo_ids": ["a3", "a1"],
+    } | changes
+
+
+def save(client: TestClient, **changes: Any) -> httpx.Response:
+    response: httpx.Response = client.post("/api/trolls/with-visit", json=new_troll(**changes))
+    return response
+
+
+def counts(app: FastAPI) -> tuple[int, int, int]:
+    with Session(app.state.engine) as db:
+        troll, visit, photo = (
+            db.scalar(select(func.count()).select_from(model)) or 0
+            for model in (Troll, Visit, Photo)
+        )
+    return troll, visit, photo

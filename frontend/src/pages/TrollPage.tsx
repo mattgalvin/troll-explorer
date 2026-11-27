@@ -1,39 +1,89 @@
-import { Alert, Anchor, Badge, Group, Loader, SimpleGrid, Stack, Text, Title } from '@mantine/core'
+import {
+  Alert,
+  Anchor,
+  Badge,
+  Button,
+  Group,
+  Loader,
+  SimpleGrid,
+  Stack,
+  Text,
+  Title,
+} from '@mantine/core'
 import { useState } from 'react'
 import Markdown from 'react-markdown'
-import { useParams } from 'react-router'
-import { describePhoto } from '../api/describe'
-import { useTroll, type Visit } from '../api/trolls'
+import { Link, useNavigate, useParams } from 'react-router'
+import { describePhoto, directionsUrl } from '../api/describe'
+import { type Troll, useDeleteTroll, useMissingPhotos, useTroll, type Visit } from '../api/trolls'
+import { ConfirmDelete } from '../components/ConfirmDelete'
 import { LightroomImage } from '../components/LightroomImage'
 import { LocationMap } from '../components/LocationMap'
 import { PhotoViewer, type Viewed } from '../components/PhotoViewer'
 
 function VisitSection({ visit, onView }: { visit: Visit; onView: (photo: Viewed) => void }) {
+  const missing = useMissingPhotos(visit.id)
+  const gone = new Set(
+    missing.data ?? visit.photos.filter((p) => !p.available).map((p) => p.asset_id),
+  )
   return (
     <Stack>
       <Group>
         <Title order={2}>{visit.title ?? 'Visit'}</Title>
         <Badge variant="light">{visit.state === 'draft' ? 'Draft' : 'Published'}</Badge>
+        <Button component={Link} to={`/visits/${visit.id}/edit`} variant="default">
+          Edit visit
+        </Button>
       </Group>
       <Text>Visited {visit.visit_date}</Text>
       {/* react-markdown ignores raw HTML; images are left out so a story cannot load other sites */}
       {visit.story && <Markdown disallowedElements={['img']}>{visit.story}</Markdown>}
+      {gone.size > 0 && (
+        <Alert color="yellow" title="Some photos are missing">
+          {gone.size} of this visit's photos can no longer be found in Lightroom. Edit the visit to
+          remove them.
+        </Alert>
+      )}
       <SimpleGrid cols={{ base: 2, sm: 3, md: 4 }} spacing="xs">
         {visit.photos.map((photo, index) => {
           const label =
             describePhoto(photo.captured_at, index + 1) + (photo.is_cover ? ' (cover)' : '')
           return (
-            <LightroomImage
-              key={photo.id}
-              assetId={photo.asset_id}
-              size="640"
-              alt={label}
-              height={180}
-              onClick={() => onView({ assetId: photo.asset_id, label })}
-            />
+            <Stack key={photo.id} gap={4}>
+              <LightroomImage
+                assetId={photo.asset_id}
+                size="640"
+                alt={label}
+                height={180}
+                onClick={() => onView({ assetId: photo.asset_id, label: photo.caption ?? label })}
+              />
+              {photo.caption && <Text size="sm">{photo.caption}</Text>}
+            </Stack>
           )
         })}
       </SimpleGrid>
+    </Stack>
+  )
+}
+
+/** Only offered once the troll has no visit. */
+function Unvisited({ troll }: { troll: Troll }) {
+  const navigate = useNavigate()
+  const remove = useDeleteTroll(troll.id)
+  return (
+    <Stack align="flex-start">
+      <Text>You have not recorded a visit to this troll.</Text>
+      <Group>
+        <Button component={Link} to={`/trolls/${troll.id}/visit`}>
+          Add visit
+        </Button>
+        <ConfirmDelete
+          label="Delete troll"
+          explanation={`${troll.name} is removed from your trolls. Nothing in Lightroom changes.`}
+          pending={remove.isPending}
+          error={remove.error}
+          onConfirm={() => remove.mutate(undefined, { onSuccess: () => void navigate('/map') })}
+        />
+      </Group>
     </Stack>
   )
 }
@@ -56,7 +106,12 @@ export function TrollPage() {
 
   return (
     <Stack>
-      <Title order={1}>{troll.name}</Title>
+      <Group justify="space-between">
+        <Title order={1}>{troll.name}</Title>
+        <Button component={Link} to={`/trolls/${troll.id}/edit`} variant="default">
+          Edit troll
+        </Button>
+      </Group>
       {place && <Text>{place}</Text>}
       <Group gap="lg">
         {troll.year_built && <Text>Built {troll.year_built}</Text>}
@@ -70,9 +125,20 @@ export function TrollPage() {
       </Group>
       {troll.description && <Text style={{ whiteSpace: 'pre-wrap' }}>{troll.description}</Text>}
       <LocationMap label={`Location of ${troll.name}`} value={troll} />
-      <Text size="sm" c="dimmed">
-        {troll.latitude}, {troll.longitude}
-      </Text>
+      <Group>
+        <Text size="sm" c="dimmed">
+          {troll.latitude}, {troll.longitude}
+        </Text>
+        <Anchor
+          size="sm"
+          href={directionsUrl(troll.latitude, troll.longitude)}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Directions
+        </Anchor>
+      </Group>
+      {troll.visits.length === 0 && <Unvisited troll={troll} />}
       {troll.visits.map((visit) => (
         <VisitSection key={visit.id} visit={visit} onView={setViewed} />
       ))}

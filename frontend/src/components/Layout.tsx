@@ -9,6 +9,12 @@ function OwnerMenu({ account }: { account: Account }) {
       <Anchor component={Link} to="/trolls/new">
         Add troll
       </Anchor>
+      <Anchor component={Link} to="/map">
+        Map
+      </Anchor>
+      <Anchor component={Link} to="/visits">
+        Visits
+      </Anchor>
       <Anchor component={Link} to="/lightroom">
         Lightroom
       </Anchor>

@@ -15,8 +15,7 @@ export interface AlbumSummary {
   troll_id: number | null
 }
 
-export interface NewTroll {
-  album_id: string
+export interface TrollFields {
   name: string
   latitude: number
   longitude: number
@@ -26,12 +25,21 @@ export interface NewTroll {
   year_built: number | null
   official_url: string
   status: TrollStatus
+}
+
+export interface VisitFields {
   visit_date: string
   title: string
   story: string
+}
+
+export interface NewVisit extends VisitFields {
+  album_id: string
   photo_ids: string[]
   cover_photo_id: string | null
 }
+
+export type NewTroll = TrollFields & NewVisit
 
 export interface Duplicate {
   id: number
@@ -41,13 +49,23 @@ export interface Duplicate {
   similar_name: boolean
 }
 
+export interface VisitPhoto {
+  id: string
+  asset_id: string
+  is_cover: boolean
+  captured_at: string | null
+  caption: string | null
+  available: boolean
+}
+
 export interface Visit {
   id: string
+  album_id: string
   visit_date: string
   title: string | null
   story: string | null
   state: string
-  photos: { id: string; asset_id: string; is_cover: boolean; captured_at: string | null }[]
+  photos: VisitPhoto[]
 }
 
 export interface Troll {
@@ -108,26 +126,142 @@ export function useTroll(trollId: string) {
   })
 }
 
-/** Posts with a current CSRF token, so a save still works after signing in again elsewhere. */
-async function post<T>(path: string, body: unknown): Promise<T> {
+export interface TrollSummary {
+  id: number
+  name: string
+  latitude: number
+  longitude: number
+  country: string | null
+  visited: boolean
+}
+
+export interface VisitSummary {
+  id: string
+  troll_id: number
+  troll_name: string
+  country: string | null
+  visit_date: string
+  title: string | null
+  state: 'draft' | 'published'
+  cover_asset_id: string | null
+  photo_count: number
+}
+
+export interface VisitList {
+  visits: VisitSummary[]
+  countries: string[]
+}
+
+export interface VisitPage extends Visit {
+  troll_id: number
+  troll_name: string
+}
+
+export interface PhotoSelection {
+  photos: { asset_id: string; caption: string }[]
+  cover_asset_id: string | null
+}
+
+export function useTrolls() {
+  return useQuery({ queryKey: ['trolls'], queryFn: () => api<TrollSummary[]>('/api/trolls') })
+}
+
+export function useVisits(filters: Record<string, string>) {
+  const query = new URLSearchParams(filters).toString()
+  return useQuery({
+    queryKey: ['visits', query],
+    queryFn: () => api<VisitList>(`/api/visits${query ? `?${query}` : ''}`),
+    placeholderData: (previous) => previous,
+  })
+}
+
+const visitPath = (visitId: string) => `/api/visits/${encodeURIComponent(visitId)}`
+
+export function useVisit(visitId: string) {
+  return useQuery({
+    queryKey: ['visit', visitId],
+    queryFn: () => api<VisitPage>(visitPath(visitId)),
+    retry: false,
+  })
+}
+
+/** Writes with a current CSRF token, so a save still works after signing in again elsewhere. */
+async function send<T>(path: string, method: 'POST' | 'PATCH' | 'PUT' | 'DELETE', body?: unknown) {
   const account = await api<Account>('/api/me')
-  return api<T>(path, { method: 'POST', body, csrfToken: account.csrf_token })
+  return api<T>(path, { method, body, csrfToken: account.csrf_token })
+}
+
+/** Asks which of a visit's photos are still in Lightroom. Gives their asset IDs. */
+export function useMissingPhotos(visitId: string) {
+  return useQuery({
+    queryKey: ['lightroom', 'missing', visitId],
+    queryFn: async () => {
+      const visit = await send<VisitPage>(`${visitPath(visitId)}/check-photos`, 'POST')
+      return visit.photos.filter((photo) => !photo.available).map((photo) => photo.asset_id)
+    },
+    retry: false,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
+  })
 }
 
 export function useDuplicateCheck() {
   return useMutation({
     mutationFn: ({ name, latitude, longitude }: NewTroll) =>
-      post<Duplicate[]>('/api/trolls/duplicate-check', { name, latitude, longitude }),
+      send<Duplicate[]>('/api/trolls/duplicate-check', 'POST', { name, latitude, longitude }),
   })
 }
 
-export function useAddTroll() {
+/**
+ * A change to trolls or visits. The result goes straight into the cache, so that the page
+ * making the change keeps what else has been typed on it. Other copies are read again.
+ */
+function useChange<Input, Result>(change: (input: Input) => Promise<Result>) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (troll: NewTroll) => post<Troll>('/api/trolls/with-visit', troll),
-    onSuccess: (troll) => {
-      queryClient.setQueryData(['troll', String(troll.id)], troll)
-      return queryClient.invalidateQueries({ queryKey: ['used-albums'] })
+    mutationFn: change,
+    onSuccess: async (result) => {
+      for (const queryKey of [['troll'], ['visit'], ['visits'], ['trolls']]) {
+        queryClient.removeQueries({ queryKey, type: 'inactive' })
+      }
+      if (isVisitPage(result)) queryClient.setQueryData(['visit', result.id], result)
+      if (isTroll(result)) queryClient.setQueryData(['troll', String(result.id)], result)
+      // Not awaited: it only refreshes what a page already shows
+      void queryClient.invalidateQueries({ queryKey: ['lightroom', 'missing'] })
+      await queryClient.invalidateQueries({ queryKey: ['used-albums'] })
     },
   })
 }
+
+const isVisitPage = (value: unknown): value is VisitPage =>
+  typeof value === 'object' && value !== null && 'troll_id' in value
+const isTroll = (value: unknown): value is Troll =>
+  typeof value === 'object' && value !== null && 'visits' in value && 'name' in value
+
+export const useAddTroll = () =>
+  useChange((troll: NewTroll) => send<Troll>('/api/trolls/with-visit', 'POST', troll))
+
+export const useAddVisit = (trollId: number) =>
+  useChange((visit: NewVisit) => send<Troll>(`/api/trolls/${trollId}/visits`, 'POST', visit))
+
+export const useUpdateTroll = (trollId: number) =>
+  useChange((fields: TrollFields) => send<Troll>(`/api/trolls/${trollId}`, 'PATCH', fields))
+
+export const useDeleteTroll = (trollId: number) =>
+  useChange(() => send<void>(`/api/trolls/${trollId}`, 'DELETE'))
+
+export const useUpdateVisit = (visitId: string) =>
+  useChange((fields: VisitFields) => send<VisitPage>(visitPath(visitId), 'PATCH', fields))
+
+export const useDeleteVisit = (visitId: string) =>
+  useChange(() => send<void>(visitPath(visitId), 'DELETE'))
+
+export const useSavePhotos = (visitId: string) =>
+  useChange((selection: PhotoSelection) =>
+    send<VisitPage>(`${visitPath(visitId)}/photos`, 'PUT', selection),
+  )
+
+export const useChangeAlbum = (visitId: string) =>
+  useChange((albumId: string) =>
+    send<VisitPage>(`${visitPath(visitId)}/album`, 'PUT', { album_id: albumId }),
+  )
