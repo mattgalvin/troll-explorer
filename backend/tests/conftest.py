@@ -13,6 +13,7 @@ import pytest
 import respx
 from alembic import command
 from alembic.config import Config
+from cryptography.fernet import Fernet
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from joserfc import jwt
@@ -43,6 +44,9 @@ def settings(tmp_path: Path) -> Settings:
         google_client_id="client-id",
         google_client_secret=SecretStr("client-secret"),
         owner_email=OWNER,
+        adobe_client_id="adobe-id",
+        adobe_client_secret=SecretStr("adobe-secret"),
+        token_encryption_key=SecretStr(Fernet.generate_key().decode()),
     )
 
 

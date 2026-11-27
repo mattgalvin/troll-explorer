@@ -300,7 +300,7 @@ Likely targets, to be decided later: container hosting on ECS Fargate or App Run
 
 ### Still to verify
 
-1. How long does the Lightroom refresh token last? Recheck over the coming weeks.
+1. How long does the Lightroom refresh token last? Recheck over the coming weeks. It still worked after 1.1 days (2026-11-27).
 2. Do Adobe's current terms allow showing a user's Lightroom images to signed-out visitors?
 
 ### Lightroom test results (2026-11-26)

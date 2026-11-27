@@ -26,6 +26,8 @@ def configure_logging(level: str) -> None:
     handler = logging.StreamHandler(sys.stdout)
     handler.setFormatter(JsonFormatter())
     logging.basicConfig(level=level.upper(), handlers=[handler], force=True)
+    # httpx logs every outbound address, which would include library identifiers
+    logging.getLogger("httpx").setLevel(logging.WARNING)
     # Uvicorn's access log includes query strings, which carry OAuth codes
     logging.getLogger("uvicorn.access").disabled = True
     for name in ("uvicorn", "uvicorn.error"):

@@ -6,6 +6,9 @@ function OwnerMenu({ account }: { account: Account }) {
   const signOut = useSignOut(account)
   return (
     <Group gap="md">
+      <Anchor component={Link} to="/lightroom">
+        Lightroom
+      </Anchor>
       <Anchor component={Link} to="/settings">
         Settings
       </Anchor>

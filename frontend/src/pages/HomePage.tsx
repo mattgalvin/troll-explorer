@@ -1,5 +1,5 @@
 import { Alert, Button, Stack, Text, Title } from '@mantine/core'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import type { Account } from '../api/account'
 
 const problems: Record<string, string> = {
@@ -20,7 +20,12 @@ export function HomePage({ account }: { account: Account | null }) {
         {account ? `Welcome${account.display_name ? `, ${account.display_name}` : ''}` : 'Welcome'}
       </Title>
       {account ? (
-        <Text>You are signed in as {account.email}. Troll features arrive in the next phases.</Text>
+        <>
+          <Text>You are signed in as {account.email}.</Text>
+          <Button component={Link} to="/lightroom">
+            Browse Lightroom
+          </Button>
+        </>
       ) : (
         <>
           {problem && (

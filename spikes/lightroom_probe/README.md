@@ -30,3 +30,5 @@ Question 5 (whether Adobe's terms allow public display) cannot be answered by a 
 
 Each `--recheck` uses the saved sign-in, which may extend its lifetime. To measure how long an
 unused sign-in lasts, leave longer gaps between rechecks.
+
+`bulk.py` checks that album listings include capture date and location, using the saved sign-in.
