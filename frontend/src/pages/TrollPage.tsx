@@ -1,26 +1,19 @@
-import {
-  Alert,
-  Anchor,
-  Badge,
-  Button,
-  Group,
-  Loader,
-  SimpleGrid,
-  Stack,
-  Text,
-  Title,
-} from '@mantine/core'
+import { Alert, Anchor, Badge, Button, Group, Loader, Stack, Text, Title } from '@mantine/core'
 import { useState } from 'react'
 import Markdown from 'react-markdown'
 import { Link, useNavigate, useParams } from 'react-router'
 import { describePhoto, directionsUrl } from '../api/describe'
 import { type Troll, useDeleteTroll, useMissingPhotos, useTroll, type Visit } from '../api/trolls'
 import { ConfirmDelete } from '../components/ConfirmDelete'
-import { LightroomImage } from '../components/LightroomImage'
+import { PhotoRows, PhotoTile } from '../components/PhotoRows'
 import { LocationMap } from '../components/LocationMap'
-import { PhotoViewer, type Viewed } from '../components/PhotoViewer'
+import { PhotoViewer } from '../components/PhotoViewer'
 
-function VisitSection({ visit, onView }: { visit: Visit; onView: (photo: Viewed) => void }) {
+function VisitSection({ visit }: { visit: Visit }) {
+  const [viewed, setViewed] = useState<number | null>(null)
+  const label = (index: number) =>
+    describePhoto(visit.photos[index].captured_at, index + 1) +
+    (visit.photos[index].is_cover ? ' (cover)' : '')
   const missing = useMissingPhotos(visit.id)
   const gone = new Set(
     missing.data ?? visit.photos.filter((p) => !p.available).map((p) => p.asset_id),
@@ -43,24 +36,40 @@ function VisitSection({ visit, onView }: { visit: Visit; onView: (photo: Viewed)
           remove them.
         </Alert>
       )}
-      <SimpleGrid cols={{ base: 2, sm: 3, md: 4 }} spacing="xs">
+      <PhotoRows>
         {visit.photos.map((photo, index) => {
-          const label =
-            describePhoto(photo.captured_at, index + 1) + (photo.is_cover ? ' (cover)' : '')
           return (
-            <Stack key={photo.id} gap={4}>
-              <LightroomImage
-                assetId={photo.asset_id}
-                size="640"
-                alt={label}
-                height={180}
-                onClick={() => onView({ assetId: photo.asset_id, label: photo.caption ?? label })}
-              />
-              {photo.caption && <Text size="sm">{photo.caption}</Text>}
-            </Stack>
+            <PhotoTile
+              key={photo.id}
+              assetId={photo.asset_id}
+              size="640"
+              alt={label(index)}
+              width={photo.width}
+              height={photo.height}
+              rowHeight={240}
+              onClick={() => setViewed(index)}
+            >
+              {photo.caption && (
+                <Text size="sm" mt={4} mb="xs">
+                  {photo.caption}
+                </Text>
+              )}
+            </PhotoTile>
           )
         })}
-      </SimpleGrid>
+      </PhotoRows>
+      <PhotoViewer
+        photos={visit.photos.map((photo, index) => ({
+          assetId: photo.asset_id,
+          label: label(index),
+          caption: photo.caption,
+          width: photo.width,
+          height: photo.height,
+        }))}
+        index={viewed}
+        onIndex={setViewed}
+        onClose={() => setViewed(null)}
+      />
     </Stack>
   )
 }
@@ -91,7 +100,6 @@ function Unvisited({ troll }: { troll: Troll }) {
 export function TrollPage() {
   const { trollId = '' } = useParams()
   const query = useTroll(trollId)
-  const [viewed, setViewed] = useState<Viewed | null>(null)
 
   if (query.isPending) return <Loader aria-label="Loading the troll" />
   if (!query.data) {
@@ -140,9 +148,8 @@ export function TrollPage() {
       </Group>
       {troll.visits.length === 0 && <Unvisited troll={troll} />}
       {troll.visits.map((visit) => (
-        <VisitSection key={visit.id} visit={visit} onView={setViewed} />
+        <VisitSection key={visit.id} visit={visit} />
       ))}
-      <PhotoViewer photo={viewed} onClose={() => setViewed(null)} />
     </Stack>
   )
 }

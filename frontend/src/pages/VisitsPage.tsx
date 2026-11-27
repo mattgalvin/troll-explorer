@@ -12,7 +12,7 @@ import {
 } from '@mantine/core'
 import { Link, useSearchParams } from 'react-router'
 import { useVisits } from '../api/trolls'
-import { LightroomImage } from '../components/LightroomImage'
+import { PhotoThumb } from '../components/PhotoRows'
 
 export function VisitsPage() {
   const [params, setParams] = useSearchParams()
@@ -89,14 +89,15 @@ export function VisitsPage() {
           <Table.Tbody>
             {query.data.visits.map((visit) => (
               <Table.Tr key={visit.id}>
-                <Table.Td w={120}>
-                  {visit.cover_asset_id && (
-                    <LightroomImage
-                      key={visit.cover_asset_id}
-                      assetId={visit.cover_asset_id}
-                      size="thumbnail2x"
+                <Table.Td w={130}>
+                  {visit.cover && (
+                    <PhotoThumb
+                      key={visit.cover.asset_id}
+                      assetId={visit.cover.asset_id}
                       alt={`Cover of ${visit.troll_name}`}
                       height={70}
+                      photoWidth={visit.cover.width}
+                      photoHeight={visit.cover.height}
                     />
                   )}
                 </Table.Td>

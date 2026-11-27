@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | Approved, v1.0; phases 0 to 3 complete, phase 4 in review |
+| Status | Approved, v1.0; phases 0 to 4 complete |
 | Date | 2026-11-27 |
-| Based on | [requirements.md](requirements.md), approved v1.2 |
+| Based on | [requirements.md](requirements.md), approved v1.4 |
 
 ## 1. Approach
 
@@ -171,13 +171,14 @@ A read-only view of the saved troll is included, so that a used album has somewh
 - Add visit for an unvisited troll.
 - Owner map with distinct markers, clustering, visited filter, navigation link.
 
-**Covers:** TRL-1, TRL-7, VIS-1, VIS-8, VIS-9, LR-7, LR-9, LR-11 to LR-13, MAP-1, MAP-3 to MAP-5.
+**Covers:** TRL-1, TRL-7, VIS-1, VIS-8, VIS-9, LR-7, LR-9, LR-11 to LR-13, MAP-1, MAP-3 to MAP-5. Refinements after review added LR-14, LR-15 and MAP-6.
 **Done when:** every owner action in the requirements works, with tests for the delete rules.
 
 ### Phase 5: Publishing and public gallery
 
 - Publish, unpublish and preview; stable public addresses.
 - Gallery, visit page, filters, paging, public map, all designed for phone and desktop.
+- Uncropped thumbnails and cover photos in map popups on public pages too (LR-14, MAP-6), and the same photo viewer (LR-15).
 - Public image route with publication checks, caching and limits.
 - Photo locations, artist credit and unofficial-project notice.
 - Link previews (server-rendered page metadata), if time allows.

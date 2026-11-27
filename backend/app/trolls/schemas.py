@@ -146,6 +146,8 @@ class VisitPhoto(BaseModel):
     captured_at: str | None
     caption: str | None
     available: bool  # false once the photo has gone from Lightroom
+    width: int | None
+    height: int | None
 
 
 class VisitDetail(BaseModel):
@@ -172,6 +174,12 @@ class TrollDetail(BaseModel):
     visits: list[VisitDetail]
 
 
+class Cover(BaseModel):
+    asset_id: str
+    width: int | None
+    height: int | None
+
+
 class TrollSummary(BaseModel):
     """One troll on the owner's map."""
 
@@ -181,6 +189,7 @@ class TrollSummary(BaseModel):
     longitude: float
     country: str | None
     visited: bool
+    cover: Cover | None  # from the latest visit
 
 
 class VisitSummary(BaseModel):
@@ -191,7 +200,7 @@ class VisitSummary(BaseModel):
     visit_date: date
     title: str | None
     state: str
-    cover_asset_id: str | None
+    cover: Cover | None
     photo_count: int
 
 

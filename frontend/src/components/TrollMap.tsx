@@ -7,6 +7,8 @@ import { Link } from 'react-router'
 import Supercluster from 'supercluster'
 import { directionsUrl } from '../api/describe'
 import { type TrollSummary, useMapSettings } from '../api/trolls'
+import { LightroomImage } from './LightroomImage'
+import { usePhotoShape } from './usePhotoShape'
 
 const MAX_CLUSTER_ZOOM = 16
 
@@ -76,23 +78,46 @@ function Clusters({ trolls }: { trolls: TrollSummary[] }) {
         icon={icons[state]}
         title={`${troll.name} (${troll.visited ? 'visited' : 'not visited'})`}
       >
-        <Popup>
-          <Anchor component={Link} to={`/trolls/${troll.id}`} fw={700}>
-            {troll.name}
-          </Anchor>
-          <Text size="sm">{troll.visited ? 'Visited' : 'Not visited'}</Text>
-          <Anchor
-            size="sm"
-            href={directionsUrl(troll.latitude, troll.longitude)}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Directions
-          </Anchor>
-        </Popup>
+        <TrollPopup troll={troll} />
       </Marker>
     )
   })
+}
+
+function TrollPopup({ troll }: { troll: TrollSummary }) {
+  const shape = usePhotoShape(troll.cover?.width, troll.cover?.height)
+  // As large as fits within 220 by 240, whichever way round the photo is
+  const photoWidth = Math.round(Math.min(220, 240 * shape.ratio))
+  const width = troll.cover ? Math.max(photoWidth, 160) : 160
+  return (
+    // A set width, so the popup is placed correctly before the photo arrives
+    <Popup minWidth={width} maxWidth={width}>
+      {troll.cover && (
+        <Box w={photoWidth} mx="auto">
+          <LightroomImage
+            key={troll.cover.asset_id}
+            assetId={troll.cover.asset_id}
+            size="thumbnail2x"
+            alt={`Cover photo of ${troll.name}`}
+            ratio={shape.ratio}
+            onShape={shape.onShape}
+          />
+        </Box>
+      )}
+      <Anchor component={Link} to={`/trolls/${troll.id}`} fw={700}>
+        {troll.name}
+      </Anchor>
+      <Text size="sm">{troll.visited ? 'Visited' : 'Not visited'}</Text>
+      <Anchor
+        size="sm"
+        href={directionsUrl(troll.latitude, troll.longitude)}
+        target="_blank"
+        rel="noreferrer"
+      >
+        Directions
+      </Anchor>
+    </Popup>
+  )
 }
 
 /** All the given trolls, zoomed to fit them when first shown. */

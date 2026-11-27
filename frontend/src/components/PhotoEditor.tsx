@@ -5,7 +5,6 @@ import {
   Group,
   Loader,
   Radio,
-  SimpleGrid,
   Stack,
   Text,
   TextInput,
@@ -14,7 +13,7 @@ import {
 import { useState } from 'react'
 import { describePhoto } from '../api/describe'
 import { useAlbumSummary, useMissingPhotos, useSavePhotos, type VisitPage } from '../api/trolls'
-import { LightroomImage } from './LightroomImage'
+import { PhotoRows, PhotoThumb, PhotoTile } from './PhotoRows'
 import { Problem } from './Problem'
 import { SaveFailure } from './SaveFailure'
 
@@ -45,6 +44,11 @@ export function PhotoEditor({ visit }: { visit: VisitPage }) {
   const gone = new Set(
     missing.data ?? visit.photos.filter((p) => !p.available).map((p) => p.asset_id),
   )
+  // The album is current; the visit's own record covers photos that have left it
+  const dimensions = new Map<string, { width: number | null; height: number | null }>([
+    ...visit.photos.map((p) => [p.asset_id, p] as const),
+    ...(album.data?.photos ?? []).map((p) => [p.id, p] as const),
+  ])
   const inAlbum = album.data && new Set(album.data.photos.map((p) => p.id))
   const additions = (album.data?.photos ?? []).filter(
     (p) => !photos.some((chosen) => chosen.asset_id === p.id),
@@ -77,14 +81,13 @@ export function PhotoEditor({ visit }: { visit: VisitPage }) {
           return (
             <Card key={photo.asset_id} component="li" withBorder style={{ listStyle: 'none' }}>
               <Group align="flex-start" wrap="nowrap">
-                <div style={{ width: 160, flexShrink: 0 }}>
-                  <LightroomImage
-                    assetId={photo.asset_id}
-                    size="thumbnail2x"
-                    alt={label}
-                    height={110}
-                  />
-                </div>
+                <PhotoThumb
+                  assetId={photo.asset_id}
+                  alt={label}
+                  height={120}
+                  photoWidth={dimensions.get(photo.asset_id)?.width}
+                  photoHeight={dimensions.get(photo.asset_id)?.height}
+                />
                 <Stack gap={6} flex={1}>
                   {gone.has(photo.asset_id) ? (
                     <Badge color="red">Not available in Lightroom</Badge>
@@ -180,16 +183,22 @@ export function PhotoEditor({ visit }: { visit: VisitPage }) {
       ) : additions.length === 0 ? (
         <Text>Every photo in the album is already on this visit.</Text>
       ) : (
-        <SimpleGrid cols={{ base: 2, sm: 4, md: 5 }} spacing="xs">
+        <PhotoRows>
           {additions.map((photo, index) => {
             const label = `album ${describePhoto(photo.captured_at, index + 1)}`
             return (
-              <Card key={photo.id} withBorder padding="xs">
-                <Card.Section>
-                  <LightroomImage assetId={photo.id} size="thumbnail2x" alt={label} height={120} />
-                </Card.Section>
+              <PhotoTile
+                key={photo.id}
+                assetId={photo.id}
+                size="thumbnail2x"
+                alt={label}
+                width={photo.width}
+                height={photo.height}
+                rowHeight={160}
+              >
                 <Button
-                  mt="xs"
+                  mt={6}
+                  mb="xs"
                   size="compact-sm"
                   variant="default"
                   aria-label={`Add ${label}`}
@@ -202,10 +211,10 @@ export function PhotoEditor({ visit }: { visit: VisitPage }) {
                 >
                   Add
                 </Button>
-              </Card>
+              </PhotoTile>
             )
           })}
-        </SimpleGrid>
+        </PhotoRows>
       )}
     </Stack>
   )

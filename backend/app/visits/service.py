@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.lightroom.library import AlbumPhoto
-from app.trolls.schemas import NewVisit, VisitDetail, VisitPhoto
+from app.trolls.schemas import Cover, NewVisit, VisitDetail, VisitPhoto
 from app.visits.models import DRAFT, Photo, Visit
 
 
@@ -76,6 +76,14 @@ def new_visit(user_id: int, new: NewVisit, catalog_id: str, in_album: list[Album
     )
 
 
+def cover(visit: Visit) -> Cover | None:
+    """The visit's cover photo, unless it has gone from Lightroom."""
+    for p in visit.photos:
+        if p.is_cover and p.available:
+            return Cover(asset_id=p.asset_id, width=p.width, height=p.height)
+    return None
+
+
 def visit_detail(visit: Visit) -> VisitDetail:
     return VisitDetail(
         id=visit.public_id,
@@ -92,6 +100,8 @@ def visit_detail(visit: Visit) -> VisitDetail:
                 captured_at=p.captured_at,
                 caption=p.caption,
                 available=p.available,
+                width=p.width,
+                height=p.height,
             )
             for p in visit.photos
         ],

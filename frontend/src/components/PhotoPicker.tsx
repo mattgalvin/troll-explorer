@@ -1,9 +1,9 @@
-import { Badge, Button, Card, Checkbox, Group, SimpleGrid, Stack, Text } from '@mantine/core'
+import { Badge, Button, Checkbox, Group, Stack, Text } from '@mantine/core'
 import { useState } from 'react'
 import { describePhoto } from '../api/describe'
 import type { Photo } from '../api/lightroom'
-import { LightroomImage } from './LightroomImage'
-import { PhotoViewer, type Viewed } from './PhotoViewer'
+import { PhotoRows, PhotoTile } from './PhotoRows'
+import { PhotoViewer } from './PhotoViewer'
 
 interface Props {
   photos: Photo[]
@@ -15,7 +15,7 @@ interface Props {
 }
 
 export function PhotoPicker({ photos, selected, cover, onSelect, onCover }: Props) {
-  const [viewed, setViewed] = useState<Viewed | null>(null)
+  const [viewed, setViewed] = useState<number | null>(null)
   const toggle = (id: string) =>
     onSelect(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id])
 
@@ -26,27 +26,23 @@ export function PhotoPicker({ photos, selected, cover, onSelect, onCover }: Prop
       <Text role="status" size="sm">
         {selected.length} of {photos.length} photos selected
       </Text>
-      <SimpleGrid cols={{ base: 2, sm: 3, md: 4 }} spacing="xs">
+      <PhotoRows>
         {photos.map((photo, index) => {
           const label = describePhoto(photo.captured_at, index + 1)
           const chosen = selected.includes(photo.id)
           return (
-            <Card
+            <PhotoTile
               key={photo.id}
-              withBorder
-              padding="xs"
-              style={chosen ? { borderColor: 'var(--mantine-primary-color-filled)' } : undefined}
+              assetId={photo.id}
+              size="thumbnail2x"
+              alt={label}
+              width={photo.width}
+              height={photo.height}
+              rowHeight={240}
+              selected={chosen}
+              onClick={() => toggle(photo.id)}
             >
-              <Card.Section>
-                <LightroomImage
-                  assetId={photo.id}
-                  size="thumbnail2x"
-                  alt={label}
-                  height={160}
-                  onClick={() => toggle(photo.id)}
-                />
-              </Card.Section>
-              <Stack gap={6} mt="xs">
+              <Stack gap={6} mt={6} mb="xs">
                 <Checkbox
                   checked={chosen}
                   onChange={() => toggle(photo.id)}
@@ -58,7 +54,7 @@ export function PhotoPicker({ photos, selected, cover, onSelect, onCover }: Prop
                     size="compact-xs"
                     variant="default"
                     aria-label={`View ${label}`}
-                    onClick={() => setViewed({ assetId: photo.id, label })}
+                    onClick={() => setViewed(index)}
                   >
                     View
                   </Button>
@@ -75,11 +71,21 @@ export function PhotoPicker({ photos, selected, cover, onSelect, onCover }: Prop
                   )}
                 </Group>
               </Stack>
-            </Card>
+            </PhotoTile>
           )
         })}
-      </SimpleGrid>
-      <PhotoViewer photo={viewed} onClose={() => setViewed(null)} />
+      </PhotoRows>
+      <PhotoViewer
+        photos={photos.map((photo, index) => ({
+          assetId: photo.id,
+          label: describePhoto(photo.captured_at, index + 1),
+          width: photo.width,
+          height: photo.height,
+        }))}
+        index={viewed}
+        onIndex={setViewed}
+        onClose={() => setViewed(null)}
+      />
     </Stack>
   )
 }

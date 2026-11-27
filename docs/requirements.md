@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Approved, v1.2 |
+| Status | Approved, v1.4 |
 | Date | 2026-11-27 |
 | Next step | Write the implementation plan |
 
@@ -131,6 +131,8 @@ Photos are managed in Adobe Lightroom. The application does not accept uploads a
 | LR-11 | Must | Each visit is linked to one album and takes photos only from it. Photos added to that album later can be selected when editing. |
 | LR-12 | Should | The owner can change a visit's album, after confirming that the selected photos will be cleared. |
 | LR-13 | Should | A selected photo later removed from the album, but still in Lightroom, stays on the visit until the owner removes it. |
+| LR-14 | Must | Thumbnails show the whole photo in its own orientation, without cropping. This applies to owner and public pages. |
+| LR-15 | Must | Selecting a photo opens a viewer over a greyed-out page. It is sized to the photo with a minimal border, and steps through the photos with left and right controls, arrow keys or a swipe, going round from either end. This applies to owner and public pages. |
 
 #### Image delivery: live reference
 
@@ -194,6 +196,7 @@ Decision: photo location data is used to help fill in visits and is shown public
 | MAP-3 | Should | Cluster markers when zoomed out. |
 | MAP-4 | Could | Filter the owner map by visited or unvisited. |
 | MAP-5 | Could | Open a troll's location in an external navigation app. |
+| MAP-6 | Must | A troll's map popup, on the owner and public maps, shows its visit's cover photo when there is one. |
 
 In the first release every troll is created with a visit, so a troll is unvisited only after its visit is deleted.
 
@@ -294,8 +297,7 @@ Likely targets, to be decided later: container hosting on ECS Fargate or App Run
 
 ### Decisions needed
 
-1. **Public identity:** What name should the gallery show, and what should the site be called publicly?
-2. **Search engines:** Should the public gallery be indexed? Can wait until the AWS migration.
+1. **Search engines:** Should the public gallery be indexed? Can wait until the AWS migration.
 
 ### Still to verify
 
@@ -345,3 +347,8 @@ Script: `spikes/lightroom_probe`. Sample: 50 photos from the 3 albums in the "Th
 | 2026-11-27 | Approval | Requirements approved, including the previously proposed defaults |
 | 2026-11-27 | Phone support (replaces earlier mobile decision) | Phones are mainly for public viewing; adding trolls and selecting photos may be desktop only in the first release |
 | 2026-11-27 | Visit content (replaces earlier decision) | Photos and an optional story; no rating or tips (VIS-4 and VIS-5 withdrawn) |
+| 2026-11-27 | Site name | "Troll Explorer"; the owner's public display name is set in the app |
+| 2026-11-27 | Photo rights | The Lightroom photos are the owner's own, with the right to display them. Adobe's API terms remain to be verified. |
+| 2026-11-27 | Thumbnails | Match each photo's orientation, uncropped (LR-14) |
+| 2026-11-27 | Map popup | Includes the cover photo (MAP-6) |
+| 2026-11-27 | Layout and viewer | Photos in justified rows; viewer sized to the photo, with navigation and a dimmed background (LR-15) |
