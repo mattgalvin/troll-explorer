@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Approved, v1.4 |
+| Status | Approved, v1.5 |
 | Date | 2026-11-27 |
 | Next step | Write the implementation plan |
 
@@ -77,6 +77,7 @@ The owner adds trolls with the "Add new troll" workflow below. No approval step 
 | TRL-6 | Should | Warn about a likely duplicate when a new troll has a similar name or is within a set distance of an existing one (250 m). |
 | TRL-7 | Must | A troll with a visit cannot be deleted until the visit is deleted. |
 | TRL-9 | Must | The design must not prevent adding trolls without an album or a visit later. |
+| TRL-10 | Must | Where a photo has a location, the owner can set the troll's location from it ("Set troll location"): during photo selection for a new troll, when editing a visit, and while viewing the photo. For a saved troll the change is saved at once. |
 
 #### Add new troll workflow
 
@@ -352,3 +353,4 @@ Script: `spikes/lightroom_probe`. Sample: 50 photos from the 3 albums in the "Th
 | 2026-11-27 | Thumbnails | Match each photo's orientation, uncropped (LR-14) |
 | 2026-11-27 | Map popup | Includes the cover photo (MAP-6) |
 | 2026-11-27 | Layout and viewer | Photos in justified rows; viewer sized to the photo, with navigation and a dimmed background (LR-15) |
+| 2026-11-27 | Troll location | The median of album photos is unreliable for spread-out albums; the owner can take the location from a chosen photo (TRL-10) |

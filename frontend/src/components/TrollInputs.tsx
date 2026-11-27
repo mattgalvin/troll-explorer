@@ -11,6 +11,7 @@ import {
   Title,
 } from '@mantine/core'
 import type { UseFormReturnType } from '@mantine/form'
+import { pointOf } from '../api/location'
 import { LocationMap } from './LocationMap'
 
 type Form = UseFormReturnType<any>
@@ -22,14 +23,7 @@ export function NameInput({ form }: { form: Form }) {
 }
 
 export function LocationInputs({ form }: { form: Form }) {
-  const { latitude, longitude } = form.values
-  const point =
-    typeof latitude === 'number' &&
-    typeof longitude === 'number' &&
-    Math.abs(latitude) <= 90 &&
-    Math.abs(longitude) <= 180
-      ? { latitude, longitude }
-      : null
+  const point = pointOf(form.values.latitude, form.values.longitude)
 
   return (
     <Stack>

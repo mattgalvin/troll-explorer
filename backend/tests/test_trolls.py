@@ -43,7 +43,9 @@ def test_summary_prefills_from_the_whole_album(connected: TestClient, album: res
     assert summary["visit_date"] == "2026-05-01"  # earliest, not first listed
     assert (summary["latitude"], summary["longitude"]) == (55.002, 12.002)
     assert [p["id"] for p in summary["photos"]] == ["a1", "a2", "a3", "a4"]
-    assert "latitude" not in summary["photos"][0]
+    first, last = summary["photos"][0], summary["photos"][3]
+    assert (first["latitude"], first["longitude"]) == (55.0, 12.0)
+    assert last["latitude"] is None
     assert summary["troll_id"] is None
     assert album.call_count == 2
 

@@ -37,7 +37,15 @@ export function MapPage() {
         ]}
       />
       {/* A new key refits the map when the filter changes */}
-      <TrollMap key={filter} trolls={shown} />
+      <TrollMap
+        key={filter}
+        label="Map of your trolls"
+        trolls={shown.map((troll) => ({
+          ...troll,
+          href: `/trolls/${troll.id}`,
+          note: troll.visited ? 'Visited' : 'Not visited',
+        }))}
+      />
       <Text size="sm">A tick marks a visited troll; a question mark one not yet visited.</Text>
       {shown.length === 0 ? (
         <Text>No trolls to show.</Text>

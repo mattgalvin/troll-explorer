@@ -102,6 +102,8 @@ def visit_detail(visit: Visit) -> VisitDetail:
                 available=p.available,
                 width=p.width,
                 height=p.height,
+                latitude=p.latitude,
+                longitude=p.longitude,
             )
             for p in visit.photos
         ],

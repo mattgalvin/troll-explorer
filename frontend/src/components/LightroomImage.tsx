@@ -1,6 +1,7 @@
 import { Button, Center, Stack, Text } from '@mantine/core'
-import { useState } from 'react'
-import { type ImageSize, imageUrl } from '../api/lightroom'
+import { useContext, useState } from 'react'
+import type { ImageSize } from '../api/lightroom'
+import { ImageSource } from './ImageSource'
 
 interface Props {
   assetId: string
@@ -16,6 +17,7 @@ interface Props {
 
 /** A Lightroom photo with a placeholder and retry when it cannot be loaded. */
 export function LightroomImage({ assetId, size, alt, ratio, height, onShape, onClick }: Props) {
+  const source = useContext(ImageSource)
   const [attempt, setAttempt] = useState(0)
   const [failed, setFailed] = useState(false)
   const box = height === undefined ? { aspectRatio: String(ratio ?? 1.5) } : { height }
@@ -45,7 +47,7 @@ export function LightroomImage({ assetId, size, alt, ratio, height, onShape, onC
   const image = (
     <img
       // A new address makes the browser ask again
-      src={imageUrl(assetId, size) + (attempt ? `?attempt=${attempt}` : '')}
+      src={source(assetId, size) + (attempt ? `?attempt=${attempt}` : '')}
       alt={alt}
       loading="lazy"
       onError={() => setFailed(true)}

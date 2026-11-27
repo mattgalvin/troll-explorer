@@ -18,6 +18,8 @@ const photo = (n: number, extra: object = {}) => ({
   captured_at: `2026-05-0${n}T10:00:00`,
   caption: null,
   available: true,
+  latitude: 55 + n / 1000,
+  longitude: 12,
   ...extra,
 })
 const visit = {
@@ -29,7 +31,13 @@ const visit = {
   state: 'draft',
   photos: [photo(1), photo(2, { caption: 'Two' })],
 }
-const visitPage = { ...visit, troll_id: 7, troll_name: 'Big Pete' }
+const visitPage = {
+  ...visit,
+  troll_id: 7,
+  troll_name: 'Big Pete',
+  troll_latitude: 55,
+  troll_longitude: 12,
+}
 const troll = {
   id: 7,
   name: 'Big Pete',
@@ -178,6 +186,46 @@ describe('editing a visit', () => {
     click('Change album')
     expect(await screen.findByText('No photos selected.')).toBeInTheDocument()
     expect(sent(fetch, 'PUT', '/api/visits/v1/album')).toEqual({ album_id: 'sallie' })
+  })
+})
+
+describe('placing the troll from a photo', () => {
+  it('saves at once from the visit editor and keeps unsaved changes', async () => {
+    let latitude = 55
+    const fetch = show(
+      '/visits/v1/edit',
+      editRoutes({
+        'GET /api/visits/v1': () => json({ ...visitPage, troll_latitude: latitude }),
+        'PUT /api/trolls/7/location': () => {
+          latitude = 55.002
+          return json({ ...troll, latitude })
+        },
+      }),
+    )
+    await screen.findByLabelText('Caption for photo 2')
+    type('Caption for photo 1', 'Unsaved')
+    type(/Story/, 'Unsaved story')
+    click('Set troll location from photo 2')
+    expect(await screen.findByText('Troll location saved')).toBeInTheDocument()
+    expect(await screen.findByText('Troll location')).toBeInTheDocument()
+    expect(sent(fetch, 'PUT', '/api/trolls/7/location')).toEqual({
+      latitude: 55.002,
+      longitude: 12,
+    })
+    expect(screen.getByLabelText('Caption for photo 1')).toHaveValue('Unsaved')
+    expect(screen.getByLabelText(/Story/)).toHaveValue('Unsaved story')
+  })
+
+  it('is offered in the viewer on the troll page and reports failure', async () => {
+    show('/trolls/7', {
+      'GET /api/trolls/7': () => json(troll),
+      'POST /api/visits/v1/check-photos': () => json(visitPage),
+      'PUT /api/trolls/7/location': () => json({}, 500),
+    })
+    fireEvent.click(await screen.findByRole('button', { name: /Photo 1, taken/ }))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('button', { name: /Set troll location from/ }))
+    expect(await within(dialog).findByText(/was not moved/)).toBeInTheDocument()
   })
 })
 

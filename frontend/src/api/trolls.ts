@@ -2,8 +2,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Account } from './account'
 import { api } from './client'
 import type { Photo } from './lightroom'
+import type { Point } from './location'
 
 export type TrollStatus = 'active' | 'damaged' | 'removed' | 'unknown'
+
+export interface SummaryPhoto extends Photo {
+  latitude: number | null
+  longitude: number | null
+}
 
 export interface AlbumSummary {
   id: string
@@ -11,7 +17,7 @@ export interface AlbumSummary {
   visit_date: string | null
   latitude: number | null
   longitude: number | null
-  photos: Photo[]
+  photos: SummaryPhoto[]
   troll_id: number | null
 }
 
@@ -58,6 +64,8 @@ export interface VisitPhoto {
   available: boolean
   width: number | null
   height: number | null
+  latitude: number | null
+  longitude: number | null
 }
 
 export interface Cover {
@@ -164,6 +172,8 @@ export interface VisitList {
 export interface VisitPage extends Visit {
   troll_id: number
   troll_name: string
+  troll_latitude: number
+  troll_longitude: number
 }
 
 export interface PhotoSelection {
@@ -230,12 +240,13 @@ function useChange<Input, Result>(change: (input: Input) => Promise<Result>) {
   return useMutation({
     mutationFn: change,
     onSuccess: async (result) => {
-      for (const queryKey of [['troll'], ['visit'], ['visits'], ['trolls']]) {
+      for (const queryKey of [['troll'], ['visit'], ['visits'], ['trolls'], ['public']]) {
         queryClient.removeQueries({ queryKey, type: 'inactive' })
       }
       if (isVisitPage(result)) queryClient.setQueryData(['visit', result.id], result)
       if (isTroll(result)) queryClient.setQueryData(['troll', String(result.id)], result)
-      // Not awaited: it only refreshes what a page already shows
+      // Not awaited: they only refresh what a page already shows
+      void queryClient.invalidateQueries({ queryKey: ['public', 'preview'] })
       void queryClient.invalidateQueries({ queryKey: ['lightroom', 'missing'] })
       await queryClient.invalidateQueries({ queryKey: ['used-albums'] })
     },
@@ -274,3 +285,24 @@ export const useChangeAlbum = (visitId: string) =>
   useChange((albumId: string) =>
     send<VisitPage>(`${visitPath(visitId)}/album`, 'PUT', { album_id: albumId }),
   )
+
+export const usePublish = (visitId: string) =>
+  useChange(() => send<VisitPage>(`${visitPath(visitId)}/publish`, 'POST'))
+
+export const useUnpublish = (visitId: string) =>
+  useChange(() => send<VisitPage>(`${visitPath(visitId)}/unpublish`, 'POST'))
+
+export function useSetTrollLocation(trollId: number) {
+  const queryClient = useQueryClient()
+  const change = useChange((place: Point) =>
+    send<Troll>(`/api/trolls/${trollId}/location`, 'PUT', place),
+  )
+  return {
+    ...change,
+    mutate: (place: Point) =>
+      change.mutate(place, {
+        // The visit page also shows where the troll is
+        onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['visit'] }),
+      }),
+  }
+}

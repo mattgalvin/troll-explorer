@@ -2,7 +2,8 @@ import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { LocationMap, type Point } from '../src/components/LocationMap'
+import type { Point } from '../src/api/location'
+import { LocationMap } from '../src/components/LocationMap'
 import { json } from './render'
 
 function show(value: Point | null, onChange?: (point: Point) => void) {

@@ -49,6 +49,7 @@ ROUTES = [
     ("GET", "/api/trolls"),
     ("PATCH", "/api/trolls/1"),
     ("DELETE", "/api/trolls/1"),
+    ("PUT", "/api/trolls/1/location"),
     ("POST", "/api/trolls/1/visits"),
     ("GET", "/api/visits"),
     ("GET", "/api/visits/x"),
@@ -85,6 +86,7 @@ def test_changes_need_the_csrf_token(connected: TestClient, method: str, path: s
         ("POST", "/api/visits/nope/check-photos", None),
         ("PATCH", "/api/trolls/9", {"name": "x", "latitude": 0, "longitude": 0}),
         ("DELETE", "/api/trolls/9", None),
+        ("PUT", "/api/trolls/9/location", {"latitude": 0, "longitude": 0}),
         ("POST", "/api/trolls/9/visits", NEW_VISIT),
     ],
 )
@@ -106,6 +108,21 @@ def test_editing_a_troll(connected: TestClient, troll: dict[str, Any]) -> None:
     assert updated["visits"] == troll["visits"]
     assert connected.patch(url, json={**change, "name": " "}).status_code == 422
     assert connected.get(url).json()["name"] == "Pete"
+
+
+def test_moving_a_troll_changes_only_its_location(
+    connected: TestClient, troll: dict[str, Any]
+) -> None:
+    url = f"/api/trolls/{troll['id']}/location"
+    photo = troll["visits"][0]["photos"][0]
+    assert (photo["latitude"], photo["longitude"]) == (55.004, 12.004)
+    moved = connected.put(url, json={"latitude": 55.004, "longitude": 12.004}).json()
+    assert moved == {**troll, "latitude": 55.004, "longitude": 12.004}
+    visit = connected.get(visit_url(troll)).json()
+    assert (visit["troll_latitude"], visit["troll_longitude"]) == (55.004, 12.004)
+    for bad in ({"latitude": 91, "longitude": 0}, {"latitude": 1}):
+        assert connected.put(url, json=bad).status_code == 422
+    assert connected.get(f"/api/trolls/{troll['id']}").json()["latitude"] == 55.004
 
 
 def test_a_visited_troll_cannot_be_deleted(

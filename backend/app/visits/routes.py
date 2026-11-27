@@ -10,8 +10,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.auth.sessions import CurrentSession, Database
+from app.db import utc_now
 from app.lightroom.library import Library
 from app.lightroom.routes import LibraryDep
+from app.public import views as public_views
+from app.public.schemas import Preview
 from app.trolls.models import Troll
 from app.trolls.schemas import (
     AlbumChoice,
@@ -22,7 +25,7 @@ from app.trolls.schemas import (
     VisitSummary,
 )
 from app.visits import service
-from app.visits.models import Photo, Visit
+from app.visits.models import DRAFT, PUBLISHED, Photo, Visit
 
 router = APIRouter(tags=["visits"])
 logger = logging.getLogger(__name__)
@@ -43,7 +46,11 @@ def find_visit(db: Session, user_id: int, public_id: str) -> Visit:
 def _page(db: Session, visit: Visit) -> VisitPage:
     troll = db.get_one(Troll, visit.troll_id)
     return VisitPage(
-        **service.visit_detail(visit).model_dump(), troll_id=troll.id, troll_name=troll.name
+        **service.visit_detail(visit).model_dump(),
+        troll_id=troll.id,
+        troll_name=troll.name,
+        troll_latitude=troll.latitude,
+        troll_longitude=troll.longitude,
     )
 
 
@@ -119,6 +126,52 @@ async def delete_visit(
     logger.info("Visit deleted")
 
 
+def _published_conflict(action: str) -> HTTPException:
+    return HTTPException(status.HTTP_409_CONFLICT, f"Unpublish this visit before {action}.")
+
+
+@router.post("/api/visits/{visit_id}/publish")
+async def publish(
+    visit_id: str, request: Request, session: CurrentSession, db: Database
+) -> VisitPage:
+    async with request.app.state.save_lock:
+        visit = find_visit(db, session.user_id, visit_id)
+        if not visit.photos:
+            raise HTTPException(
+                status.HTTP_409_CONFLICT, "Add at least one photo before publishing."
+            )
+        if visit.state != PUBLISHED:
+            visit.state = PUBLISHED
+            visit.published_at = utc_now()
+            db.commit()
+    logger.info("Visit published")
+    return _page(db, visit)
+
+
+@router.post("/api/visits/{visit_id}/unpublish")
+async def unpublish(
+    visit_id: str, request: Request, session: CurrentSession, db: Database
+) -> VisitPage:
+    async with request.app.state.save_lock:
+        visit = find_visit(db, session.user_id, visit_id)
+        visit.state = DRAFT
+        visit.published_at = None
+        db.commit()
+    logger.info("Visit unpublished")
+    return _page(db, visit)
+
+
+@router.get("/api/visits/{visit_id}/preview")
+def preview(visit_id: str, session: CurrentSession, db: Database) -> Preview:
+    """The visit exactly as the public will see it, plus where the owner can load its photos."""
+    visit = find_visit(db, session.user_id, visit_id)
+    return Preview(
+        visit=public_views.visit_view(db.get_one(Troll, visit.troll_id), visit, session.user),
+        state=visit.state,
+        assets={p.public_id: p.asset_id for p in visit.photos},
+    )
+
+
 @router.put("/api/visits/{visit_id}/photos")
 async def choose_photos(
     visit_id: str,
@@ -133,6 +186,8 @@ async def choose_photos(
     user_id = session.user_id
     async with request.app.state.save_lock:
         visit = find_visit(db, user_id, visit_id)
+        if visit.state == PUBLISHED and not selection.photos:
+            raise _published_conflict("removing all its photos")
         kept = {p.asset_id: p for p in visit.photos}
         added = [c.asset_id for c in selection.photos if c.asset_id not in kept]
         album_id = visit.album_id
@@ -180,6 +235,8 @@ async def change_album(
     async with request.app.state.save_lock:
         visit = find_visit(db, user_id, visit_id)
         if choice.album_id != visit.album_id:
+            if visit.state == PUBLISHED:
+                raise _published_conflict("changing its album")
             if existing := service.albums_in_use(db, user_id).get(choice.album_id):
                 return service.album_taken(existing)
             visit.album_id = choice.album_id

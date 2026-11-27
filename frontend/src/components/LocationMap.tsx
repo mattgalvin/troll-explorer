@@ -1,20 +1,26 @@
 import 'leaflet/dist/leaflet.css'
 import { Box, Center, Loader } from '@mantine/core'
-import { divIcon, type Marker as LeafletMarker } from 'leaflet'
+import { divIcon, latLngBounds, type Marker as LeafletMarker } from 'leaflet'
 import { useEffect } from 'react'
-import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet'
+import {
+  CircleMarker,
+  MapContainer,
+  Marker,
+  TileLayer,
+  Tooltip,
+  useMap,
+  useMapEvents,
+} from 'react-leaflet'
+import type { Point } from '../api/location'
 import { useMapSettings } from '../api/trolls'
-
-export interface Point {
-  latitude: number
-  longitude: number
-}
 
 interface Props {
   value: Point | null
   /** Without this the map only shows the place */
   onChange?: (point: Point) => void
   label: string
+  /** Where photos were taken, shown as dots; the map starts zoomed to include them */
+  photos?: (Point & { label: string })[]
 }
 
 // Leaflet's default marker images do not survive bundling, so the pin is drawn here
@@ -47,7 +53,7 @@ function Behaviour({ value, onChange }: Pick<Props, 'value' | 'onChange'>) {
   return null
 }
 
-export function LocationMap({ value, onChange, label }: Props) {
+export function LocationMap({ value, onChange, label, photos = [] }: Props) {
   const settings = useMapSettings()
   if (!settings.data) {
     return (
@@ -60,13 +66,32 @@ export function LocationMap({ value, onChange, label }: Props) {
     // "isolation" keeps Leaflet's layers below menus and dialogs
     <Box h={360} style={{ isolation: 'isolate' }} role="group" aria-label={label}>
       <MapContainer
-        center={value ? [value.latitude, value.longitude] : [30, 0]}
-        zoom={value ? 15 : 2}
+        {...(value && photos.length > 0
+          ? {
+              bounds: latLngBounds(
+                [value, ...photos].map((p) => [p.latitude, p.longitude] as [number, number]),
+              ),
+              boundsOptions: { padding: [30, 30] as [number, number], maxZoom: 16 },
+            }
+          : {
+              center: (value ? [value.latitude, value.longitude] : [30, 0]) as [number, number],
+              zoom: value ? 15 : 2,
+            })}
         style={{ height: '100%' }}
         scrollWheelZoom={false}
       >
         <TileLayer url={settings.data.map_tile_url} attribution={settings.data.map_attribution} />
         <Behaviour value={value} onChange={onChange} />
+        {photos.map((photo) => (
+          <CircleMarker
+            key={photo.label}
+            center={[photo.latitude, photo.longitude]}
+            radius={5}
+            pathOptions={{ color: '#1c7ed6', fillOpacity: 0.8 }}
+          >
+            <Tooltip>{photo.label}</Tooltip>
+          </CircleMarker>
+        ))}
         {value && (
           <Marker
             position={[value.latitude, value.longitude]}

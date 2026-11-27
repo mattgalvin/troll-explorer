@@ -181,6 +181,9 @@ class Library:
             return False
         return True
 
+    async def catalog_id(self, user_id: int) -> str:
+        return await self._client.catalog_id(user_id)
+
     async def image(self, user_id: int, asset_id: str, size: Size) -> bytes:
         """A rendition with embedded metadata removed. Held in memory only."""
         catalog = await self._client.catalog_id(user_id)

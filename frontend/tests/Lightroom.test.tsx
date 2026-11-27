@@ -143,6 +143,6 @@ describe('browsing', () => {
     show('/lightroom/albums/pete', {
       'GET /api/lightroom/albums/pete/photos': () => json({ detail: 'Sign in required' }, 401),
     })
-    expect(await screen.findByRole('link', { name: 'Sign in with Google' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Sign in' })).toBeInTheDocument()
   })
 })

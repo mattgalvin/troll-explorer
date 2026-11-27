@@ -6,6 +6,7 @@ import { useDeleteVisit, useUpdateVisit, useVisit, type VisitPage } from '../api
 import { ConfirmDelete } from '../components/ConfirmDelete'
 import { dateRule } from '../components/formValues'
 import { PhotoEditor } from '../components/PhotoEditor'
+import { PublishControls } from '../components/PublishControls'
 import { SaveFailure } from '../components/SaveFailure'
 import { DateInput, StoryInputs } from '../components/TrollInputs'
 
@@ -61,6 +62,7 @@ export function EditVisitPage() {
         Back to the troll
       </Anchor>
       <Title order={1}>Edit visit: {visit.troll_name}</Title>
+      <PublishControls visitId={visit.id} state={visit.state} photoCount={visit.photos.length} />
       <Details key={visit.id} visit={visit} />
       <PhotoEditor key={`${visit.id}/${visit.album_id}`} visit={visit} />
       <Title order={2}>Album and deletion</Title>

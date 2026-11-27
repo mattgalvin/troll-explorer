@@ -6,8 +6,6 @@ from urllib.parse import urlsplit
 
 from pydantic import BaseModel, BeforeValidator, Field, field_validator, model_validator
 
-from app.lightroom.library import Photo
-
 MAX_PHOTOS = 500
 TrollStatus = Literal["active", "damaged", "removed", "unknown"]
 
@@ -127,6 +125,23 @@ class Duplicate(BaseModel):
     similar_name: bool
 
 
+class SummaryPhoto(BaseModel):
+    """A photo with where it was taken, so the owner can place the troll from it."""
+
+    id: str
+    captured_at: str | None
+    width: int | None
+    height: int | None
+    has_location: bool
+    latitude: float | None
+    longitude: float | None
+
+
+class TrollLocation(BaseModel):
+    latitude: Latitude
+    longitude: Longitude
+
+
 class AlbumSummary(BaseModel):
     """Everything the review screen needs, read from the whole album."""
 
@@ -135,7 +150,7 @@ class AlbumSummary(BaseModel):
     visit_date: date | None
     latitude: float | None
     longitude: float | None
-    photos: list[Photo]
+    photos: list[SummaryPhoto]
     troll_id: int | None  # set when a troll already uses this album
 
 
@@ -148,6 +163,8 @@ class VisitPhoto(BaseModel):
     available: bool  # false once the photo has gone from Lightroom
     width: int | None
     height: int | None
+    latitude: float | None
+    longitude: float | None
 
 
 class VisitDetail(BaseModel):
@@ -212,3 +229,5 @@ class VisitList(BaseModel):
 class VisitPage(VisitDetail):
     troll_id: int
     troll_name: str
+    troll_latitude: float
+    troll_longitude: float

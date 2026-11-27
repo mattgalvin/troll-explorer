@@ -1,6 +1,6 @@
 import { ActionIcon, Box, Group, Modal, Text } from '@mantine/core'
 import { useViewportSize } from '@mantine/hooks'
-import { type TouchEvent, useEffect, useRef } from 'react'
+import { type ReactNode, type TouchEvent, useEffect, useRef } from 'react'
 import { LightroomImage } from './LightroomImage'
 import { usePhotoShape } from './usePhotoShape'
 
@@ -18,9 +18,12 @@ interface Props {
   index: number | null
   onIndex: (index: number) => void
   onClose: () => void
+  /** Things the owner can do with the photo shown, placed under its caption */
+  actions?: (index: number) => ReactNode
 }
 
 const BORDER = 6
+const ACTION_SPACE = 48
 const CAPTION_SPACE = 76 // two lines of caption and the space around them
 const SWIPE = 50
 
@@ -28,10 +31,10 @@ const SWIPE = 50
 const around = (index: number, step: number, count: number) => (index + step + count) % count
 
 /** The largest size for a photo of this shape that leaves some of the page showing around it. */
-export function fitPhoto(ratio: number, viewportWidth: number, viewportHeight: number) {
+export function fitPhoto(ratio: number, viewportWidth: number, viewportHeight: number, extra = 0) {
   // Mantine keeps dialogs 5% from each edge
   const maxWidth = Math.max(viewportWidth * 0.9 - 2 * BORDER, 100)
-  const maxHeight = Math.max(viewportHeight * 0.9 - 2 * BORDER - CAPTION_SPACE, 100)
+  const maxHeight = Math.max(viewportHeight * 0.9 - 2 * BORDER - CAPTION_SPACE - extra, 100)
   const width = Math.min(maxWidth, maxHeight * ratio)
   return { width: Math.floor(width), height: Math.floor(width / ratio) }
 }
@@ -48,7 +51,7 @@ const arrow = (side: 'left' | 'right') =>
     [side]: 8,
   }) as const
 
-function Slide({ photos, index, onIndex, onClose }: Props & { index: number }) {
+function Slide({ photos, index, onIndex, onClose, actions }: Props & { index: number }) {
   const photo = photos[index]
   const viewport = useViewportSize()
   const shape = usePhotoShape(photo.width, photo.height)
@@ -56,6 +59,7 @@ function Slide({ photos, index, onIndex, onClose }: Props & { index: number }) {
     shape.ratio,
     viewport.width || window.innerWidth,
     viewport.height || window.innerHeight,
+    actions ? ACTION_SPACE : 0,
   )
   // Ask for the larger copy only when the screen can show the difference
   const pixels = Math.max(width, height) * (window.devicePixelRatio || 1)
@@ -134,6 +138,11 @@ function Slide({ photos, index, onIndex, onClose }: Props & { index: number }) {
           {index + 1} of {photos.length}
         </Text>
       </Group>
+      {actions && (
+        <Box px="sm" pb="sm">
+          {actions(index)}
+        </Box>
+      )}
     </Box>
   )
 }

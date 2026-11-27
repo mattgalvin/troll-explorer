@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import type { Point } from '../src/components/LocationMap'
+import type { Point } from '../src/api/location'
 import { json, type Routes, show } from './render'
 
 // The real map has its own test; here it only needs to report and move the pin
@@ -226,6 +226,42 @@ describe('reviewing a new troll', () => {
     )
     fireEvent.click(await screen.findByRole('button', { name: 'Try again' }))
     expect(await saveButton()).toBeInTheDocument()
+  })
+})
+
+describe('placing the troll from a photo', () => {
+  const placed = {
+    ...summary,
+    photos: [
+      { ...photo('a1', '2026-05-02'), latitude: 55.1234567, longitude: 12.5 },
+      { ...photo('a2', '2026-05-01'), latitude: null, longitude: null },
+    ],
+  }
+
+  it('moves the pin to where a photo was taken, selected or not, and saves it', async () => {
+    const fetch = show(REVIEW, routes({ 'GET /api/trolls/7': () => json(saved) }, placed))
+    await saveButton()
+    expect(screen.queryByRole('button', { name: /location from Photo 2/ })).not.toBeInTheDocument()
+    fireEvent.click(button(/Set troll location from Photo 1/))
+    expect(screen.getByTestId('pin')).toHaveTextContent('55.123457,12.5')
+    expect(screen.getByText('Troll location')).toBeInTheDocument()
+    expect(include(1)).not.toBeChecked()
+    fireEvent.click(button('Move pin'))
+    expect(screen.queryByText('Troll location')).not.toBeInTheDocument()
+    fireEvent.click(button(/Set troll location from Photo 1/))
+    fireEvent.click(await saveButton())
+    await screen.findByText('Draft')
+    expect(sentTroll(fetch)).toMatchObject({ latitude: 55.123457, longitude: 12.5 })
+  })
+
+  it('is offered while viewing the photo', async () => {
+    show(REVIEW, routes({}, placed))
+    await saveButton()
+    fireEvent.click(button(/^View Photo 1/))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('button', { name: /Set troll location from/ }))
+    expect(within(dialog).getByText('Troll location')).toBeInTheDocument()
+    expect(screen.getByTestId('pin')).toHaveTextContent('55.123457,12.5')
   })
 })
 
