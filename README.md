@@ -19,6 +19,19 @@ scripts/setup.sh
 This creates `.env`, installs the locked dependencies, creates a local certificate and prepares the
 database.
 
+## Google sign-in
+
+Only one Google account can sign in. To set it up:
+
+1. In the [Google Cloud console](https://console.cloud.google.com/apis/credentials), configure the
+   consent screen if asked. While it is in testing, add your account as a test user.
+2. Create an **OAuth client ID** of type **Web application**.
+3. Add the authorised redirect URI `https://localhost:8443/auth/google/callback`.
+4. In `.env`, set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `OWNER_EMAIL`.
+5. Restart the application.
+
+If you already have an `.env`, add these three lines to it.
+
 ## Run
 
 ```bash

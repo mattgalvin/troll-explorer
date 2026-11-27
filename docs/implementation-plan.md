@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Approved, v1.0; phase 0 in progress |
+| Status | Approved, v1.0; phase 0 complete, phase 1 in review |
 | Date | 2026-11-27 |
 | Based on | [requirements.md](requirements.md), approved v1.1 |
 
@@ -20,7 +20,7 @@
 | Python tooling | uv, Ruff, mypy, pytest, respx (fakes Adobe and Google calls) |
 | Data | SQLite, SQLAlchemy 2, Alembic, pydantic-settings |
 | Outbound HTTP | httpx (asynchronous), certificate verification on |
-| Google sign-in | Authlib (OpenID Connect) |
+| Google sign-in | OpenID Connect with httpx; joserfc verifies ID tokens |
 | Token encryption | `cryptography` (Fernet) |
 | Front end | React, TypeScript, Vite |
 | UI | Mantine (core, form, dates, notifications) |

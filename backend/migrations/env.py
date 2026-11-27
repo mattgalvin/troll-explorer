@@ -1,5 +1,6 @@
 from alembic import context
 
+from app.auth import models  # noqa: F401  (registers the tables)
 from app.config import get_settings
 from app.db import Base, build_engine
 
