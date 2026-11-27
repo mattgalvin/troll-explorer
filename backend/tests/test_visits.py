@@ -149,6 +149,29 @@ def test_a_new_visit_cannot_use_another_trolls_album(
     assert response.status_code == 409 and response.json()["troll_id"] == troll["id"]
 
 
+def test_the_troll_list_gives_the_cover_photo(
+    connected: TestClient, app: FastAPI, troll: dict[str, Any]
+) -> None:
+    def cover() -> str | None:
+        found = connected.get("/api/trolls").json()[0]["cover"]
+        if found is None:
+            return None
+        assert (found["width"], found["height"]) == (600, 400)
+        return str(found["asset_id"])
+
+    assert cover() == "a3"
+    connected.put(visit_url(troll, "/photos"), json=chosen("a3", "a1", cover="a1"))
+    assert cover() == "a1"
+    with Session(app.state.engine) as db:
+        db.scalars(select(Photo).where(Photo.asset_id == "a1")).one().available = False
+        db.commit()
+    assert cover() is None  # a photo known to be missing is not offered
+    connected.put(visit_url(troll, "/photos"), json=chosen())
+    assert cover() is None
+    connected.delete(visit_url(troll))
+    assert cover() is None
+
+
 # --- Visits ------------------------------------------------------------------
 
 
@@ -171,7 +194,7 @@ def test_listing_sorting_and_filtering(
     everything = connected.get("/api/visits").json()
     assert everything["countries"] == ["Denmark"]
     first = everything["visits"][1]
-    assert (first["cover_asset_id"], first["photo_count"], first["state"]) == ("a3", 2, "draft")
+    assert (first["cover"]["asset_id"], first["photo_count"], first["state"]) == ("a3", 2, "draft")
     assert listed() == ["Sallie", "Big Pete"]
     assert listed(sort="oldest") == ["Big Pete", "Sallie"]
     assert listed(country="DENMARK") == ["Sallie", "Big Pete"]

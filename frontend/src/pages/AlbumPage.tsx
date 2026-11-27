@@ -1,16 +1,25 @@
-import { Anchor, Button, Loader, SimpleGrid, Stack, Text, Title } from '@mantine/core'
-import { useState } from 'react'
+import { Anchor, Button, Loader, Stack, Text, Title } from '@mantine/core'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { describePhoto } from '../api/describe'
 import { useAlbumPhotos } from '../api/lightroom'
-import { LightroomImage } from '../components/LightroomImage'
-import { PhotoViewer, type Viewed } from '../components/PhotoViewer'
+import { PhotoRows, PhotoTile } from '../components/PhotoRows'
+import { PhotoViewer } from '../components/PhotoViewer'
 import { Problem } from '../components/Problem'
 
 export function AlbumPage() {
   const { albumId = '' } = useParams()
   const query = useAlbumPhotos(albumId)
-  const [open, setOpen] = useState<Viewed | null>(null)
+  const [open, setOpen] = useState<number | null>(null)
+  const loaded = query.data?.pages.reduce((total, page) => total + page.photos.length, 0) ?? 0
+  const { hasNextPage, isFetchingNextPage, isError, fetchNextPage } = query
+
+  // Read the next page before the viewer reaches the end of those already read
+  useEffect(() => {
+    if (open !== null && open >= loaded - 2 && hasNextPage && !isFetchingNextPage && !isError) {
+      void fetchNextPage()
+    }
+  }, [open, loaded, hasNextPage, isFetchingNextPage, isError, fetchNextPage])
 
   if (query.isPending) return <Loader aria-label="Reading the album" />
   if (!query.data) {
@@ -34,21 +43,22 @@ export function AlbumPage() {
       </Anchor>
       <Title order={1}>{album.name}</Title>
       {photos.length === 0 && !query.hasNextPage && <Text>This album has no photos.</Text>}
-      <SimpleGrid cols={{ base: 2, sm: 3, md: 4 }} spacing="xs">
+      <PhotoRows>
         {photos.map((photo, index) => {
           const label = describePhoto(photo.captured_at, index + 1)
           return (
-            <LightroomImage
+            <PhotoTile
               key={photo.id}
               assetId={photo.id}
               size="thumbnail2x"
               alt={label}
-              height={180}
-              onClick={() => setOpen({ assetId: photo.id, label })}
+              width={photo.width}
+              height={photo.height}
+              onClick={() => setOpen(index)}
             />
           )
         })}
-      </SimpleGrid>
+      </PhotoRows>
       {query.isError && <Problem error={query.error} retry={() => void query.fetchNextPage()} />}
       {query.hasNextPage && (
         <Button
@@ -59,7 +69,17 @@ export function AlbumPage() {
           Show more photos
         </Button>
       )}
-      <PhotoViewer photo={open} onClose={() => setOpen(null)} />
+      <PhotoViewer
+        photos={photos.map((photo, index) => ({
+          assetId: photo.id,
+          label: describePhoto(photo.captured_at, index + 1),
+          width: photo.width,
+          height: photo.height,
+        }))}
+        index={open}
+        onIndex={setOpen}
+        onClose={() => setOpen(null)}
+      />
     </Stack>
   )
 }

@@ -56,6 +56,14 @@ export interface VisitPhoto {
   captured_at: string | null
   caption: string | null
   available: boolean
+  width: number | null
+  height: number | null
+}
+
+export interface Cover {
+  asset_id: string
+  width: number | null
+  height: number | null
 }
 
 export interface Visit {
@@ -133,6 +141,7 @@ export interface TrollSummary {
   longitude: number
   country: string | null
   visited: boolean
+  cover: Cover | null
 }
 
 export interface VisitSummary {
@@ -143,7 +152,7 @@ export interface VisitSummary {
   visit_date: string
   title: string | null
   state: 'draft' | 'published'
-  cover_asset_id: string | null
+  cover: Cover | null
   photo_count: number
 }
 

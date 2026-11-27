@@ -22,6 +22,7 @@ from app.trolls.schemas import (
     TrollSummary,
 )
 from app.visits import service
+from app.visits.models import Visit
 
 router = APIRouter(tags=["trolls"])
 logger = logging.getLogger(__name__)
@@ -146,7 +147,9 @@ async def add_visit(
 @router.get("/api/trolls")
 def list_trolls(session: CurrentSession, db: Database) -> list[TrollSummary]:
     trolls = db.scalars(
-        select(Troll).where(Troll.user_id == session.user_id).options(selectinload(Troll.visits))
+        select(Troll)
+        .where(Troll.user_id == session.user_id)
+        .options(selectinload(Troll.visits).selectinload(Visit.photos))
     )
     return sorted(
         (
@@ -157,6 +160,7 @@ def list_trolls(session: CurrentSession, db: Database) -> list[TrollSummary]:
                 longitude=t.longitude,
                 country=t.country,
                 visited=bool(t.visits),
+                cover=service.cover(t.visits[-1]) if t.visits else None,
             )
             for t in trolls
         ),

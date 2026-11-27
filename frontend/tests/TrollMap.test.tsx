@@ -6,7 +6,14 @@ import { describe, expect, it, vi } from 'vitest'
 import { TrollMap } from '../src/components/TrollMap'
 import { json } from './render'
 
-const troll = (id: number, latitude: number, longitude: number, visited: boolean) => ({
+const troll = (
+  id: number,
+  latitude: number,
+  longitude: number,
+  visited: boolean,
+  cover_asset_id: string | null = null,
+) => ({
+  cover: cover_asset_id ? { asset_id: cover_asset_id, width: 200, height: 300 } : null,
   id,
   name: `Troll ${id}`,
   latitude,
@@ -43,6 +50,25 @@ describe('TrollMap', () => {
       'href',
       '/trolls/2',
     )
+  })
+
+  it('shows the cover photo in the popup', async () => {
+    show([troll(1, 55, 12, true, 'a1'), troll(2, 40, -100, false)])
+    expect(screen.queryByRole('img', { name: 'Cover photo of Troll 1' })).not.toBeInTheDocument()
+    fireEvent.click(await screen.findByTitle('Troll 1 (visited)'))
+    const cover = await screen.findByRole('img', { name: 'Cover photo of Troll 1' })
+    expect(cover).toHaveAttribute('src', '/api/lightroom/assets/a1/thumbnail2x')
+    expect(cover).toHaveStyle({ objectFit: 'contain' })
+    expect(cover.style.aspectRatio).toContain('0.666')
+    // 160 pixels, which Mantine writes in rem
+    expect(cover.parentElement?.getAttribute('style')).toContain('10rem')
+  })
+
+  it('shows no photo for a troll without a cover', async () => {
+    show([troll(2, 40, -100, false)])
+    fireEvent.click(await screen.findByTitle('Troll 2 (not visited)'))
+    await screen.findByRole('link', { name: 'Troll 2' })
+    expect(screen.queryByRole('img', { name: /Cover photo/ })).not.toBeInTheDocument()
   })
 
   it('groups trolls that are close together when zoomed out', async () => {

@@ -84,7 +84,7 @@ def list_visits(
                 visit_date=visit.visit_date,
                 title=visit.title,
                 state=visit.state,
-                cover_asset_id=next((p.asset_id for p in visit.photos if p.is_cover), None),
+                cover=service.cover(visit),
                 photo_count=len(visit.photos),
             )
             for visit, troll in chosen

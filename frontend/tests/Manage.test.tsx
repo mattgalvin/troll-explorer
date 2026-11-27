@@ -253,7 +253,7 @@ describe('lists', () => {
         visit_date: '2026-05-01',
         title: null,
         state: 'draft',
-        cover_asset_id: 'a1',
+        cover: { asset_id: 'a1', width: 600, height: 400 },
         photo_count: 2,
       },
     ],
@@ -276,8 +276,24 @@ describe('lists', () => {
 
   it('filters the map by visited', async () => {
     const trolls = [
-      { id: 1, name: 'Seen', latitude: 1, longitude: 1, country: null, visited: true },
-      { id: 2, name: 'Unseen', latitude: 2, longitude: 2, country: null, visited: false },
+      {
+        id: 1,
+        name: 'Seen',
+        latitude: 1,
+        longitude: 1,
+        country: null,
+        visited: true,
+        cover: null,
+      },
+      {
+        id: 2,
+        name: 'Unseen',
+        latitude: 2,
+        longitude: 2,
+        country: null,
+        visited: false,
+        cover: null,
+      },
     ]
     show('/map', { 'GET /api/trolls': () => json(trolls) })
     expect(await screen.findByText('1 visited, 1 not visited')).toBeInTheDocument()

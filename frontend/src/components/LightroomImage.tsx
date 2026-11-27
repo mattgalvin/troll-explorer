@@ -6,23 +6,29 @@ interface Props {
   assetId: string
   size: ImageSize
   alt: string
-  height: number | string
-  fit?: 'cover' | 'contain'
+  /** Width divided by height, used unless a height is given */
+  ratio?: number
+  height?: number | string
+  /** Reports the shape of the picture that actually arrived */
+  onShape?: (ratio: number) => void
   onClick?: () => void
 }
 
 /** A Lightroom photo with a placeholder and retry when it cannot be loaded. */
-export function LightroomImage({ assetId, size, alt, height, fit = 'cover', onClick }: Props) {
+export function LightroomImage({ assetId, size, alt, ratio, height, onShape, onClick }: Props) {
   const [attempt, setAttempt] = useState(0)
   const [failed, setFailed] = useState(false)
+  const box = height === undefined ? { aspectRatio: String(ratio ?? 1.5) } : { height }
 
   if (failed) {
     return (
-      <Center h={height} bg="var(--mantine-color-default-hover)">
+      <Center style={{ width: '100%', ...box }} bg="var(--mantine-color-default-hover)">
         <Stack align="center" gap={4}>
-          <Text size="sm">Image unavailable</Text>
+          <Text size="xs" ta="center">
+            Image unavailable
+          </Text>
           <Button
-            size="compact-sm"
+            size="compact-xs"
             variant="default"
             aria-label={`Retry ${alt}`}
             onClick={() => {
@@ -43,7 +49,12 @@ export function LightroomImage({ assetId, size, alt, height, fit = 'cover', onCl
       alt={alt}
       loading="lazy"
       onError={() => setFailed(true)}
-      style={{ display: 'block', width: '100%', height, objectFit: fit }}
+      onLoad={(event) => {
+        const { naturalWidth, naturalHeight } = event.currentTarget
+        if (naturalWidth && naturalHeight) onShape?.(naturalWidth / naturalHeight)
+      }}
+      // "contain" means a photo is never cropped
+      style={{ display: 'block', width: '100%', objectFit: 'contain', ...box }}
     />
   )
   if (!onClick) return image
