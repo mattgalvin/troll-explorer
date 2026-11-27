@@ -5,8 +5,11 @@ import { Layout } from './components/Layout'
 import { AlbumPage } from './pages/AlbumPage'
 import { HomePage } from './pages/HomePage'
 import { LightroomPage } from './pages/LightroomPage'
+import { NewTrollPage } from './pages/NewTrollPage'
+import { ReviewTrollPage } from './pages/ReviewTrollPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { StatusPage } from './pages/StatusPage'
+import { TrollPage } from './pages/TrollPage'
 
 export function AppRoutes() {
   const query = useAccount()
@@ -35,6 +38,13 @@ export function AppRoutes() {
               element={<LightroomPage account={account} />}
             />
             <Route path="lightroom/albums/:albumId" element={<AlbumPage />} />
+            <Route path="trolls/new" element={<NewTrollPage account={account} />} />
+            <Route
+              path="trolls/new/folders/:folderId"
+              element={<NewTrollPage account={account} />}
+            />
+            <Route path="trolls/new/albums/:albumId" element={<ReviewTrollPage />} />
+            <Route path="trolls/:trollId" element={<TrollPage />} />
           </>
         )}
         <Route path="status" element={<StatusPage />} />

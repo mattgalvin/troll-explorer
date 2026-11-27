@@ -1,0 +1,34 @@
+import { MantineProvider } from '@mantine/core'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { render } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import { vi } from 'vitest'
+import { createQueryClient } from '../src/api/queryClient'
+import { AppRoutes } from '../src/App'
+
+export const owner = { email: 'owner@example.com', display_name: null, csrf_token: 'token-1' }
+export const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
+
+export type Routes = Record<string, () => Response>
+
+/** Show the signed-in application at a path, answering only the listed requests. */
+export function show(path: string, routes: Routes) {
+  const fetch = vi.fn(async (input: string, init?: RequestInit) => {
+    const key = `${init?.method ?? 'GET'} ${input}`
+    const answer = routes[key]
+    if (answer) return answer()
+    if (key === 'GET /api/me') return json(owner)
+    throw new Error(`Unexpected request: ${key}`)
+  })
+  vi.stubGlobal('fetch', fetch)
+  render(
+    <MantineProvider>
+      <QueryClientProvider client={createQueryClient({ queries: { retry: false } })}>
+        <MemoryRouter initialEntries={[path]}>
+          <AppRoutes />
+        </MemoryRouter>
+      </QueryClientProvider>
+    </MantineProvider>,
+  )
+  return fetch
+}

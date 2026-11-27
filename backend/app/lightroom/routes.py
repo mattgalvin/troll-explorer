@@ -184,12 +184,7 @@ async def read_album(
     album_id: str,
     cursor: str | None = None,
 ) -> PhotoPage:
-    nodes = await library.nodes(session.user_id)
-    album = nodes.get(album_id)
-    if album is None or album.is_folder:
-        album = (await library.nodes(session.user_id, refresh=True)).get(album_id)
-    if album is None or album.is_folder:
-        raise NotFound()
+    album = await library.album(session.user_id, album_id)
     photos, following = await library.photos(session.user_id, album_id, cursor)
     return PhotoPage(
         album=Item(id=album.id, name=album.name),

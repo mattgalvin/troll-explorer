@@ -1,13 +1,7 @@
-import { MantineProvider } from '@mantine/core'
-import { QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
-import { describe, expect, it, vi } from 'vitest'
-import { createQueryClient } from '../src/api/queryClient'
-import { AppRoutes } from '../src/App'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { json, show } from './render'
 
-const owner = { email: 'owner@example.com', display_name: null, csrf_token: 'token-1' }
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
 const connected = { configured: true, status: 'connected' }
 const folder = {
   folder: { id: 'trolls', name: 'Thomas Dambo Trolls' },
@@ -29,29 +23,6 @@ const album = (ids: string[], next: string | null) => ({
   photos: ids.map(photo),
   next_cursor: next,
 })
-
-type Routes = Record<string, () => Response>
-
-function show(path: string, routes: Routes) {
-  const fetch = vi.fn(async (input: string, init?: RequestInit) => {
-    const key = `${init?.method ?? 'GET'} ${input}`
-    if (key === 'GET /api/me') return json(owner)
-    const answer = routes[key]
-    if (!answer) throw new Error(`Unexpected request: ${key}`)
-    return answer()
-  })
-  vi.stubGlobal('fetch', fetch)
-  render(
-    <MantineProvider>
-      <QueryClientProvider client={createQueryClient({ queries: { retry: false } })}>
-        <MemoryRouter initialEntries={[path]}>
-          <AppRoutes />
-        </MemoryRouter>
-      </QueryClientProvider>
-    </MantineProvider>,
-  )
-  return fetch
-}
 
 const state = (body: unknown) => ({ 'GET /api/lightroom/connection': () => json(body) })
 

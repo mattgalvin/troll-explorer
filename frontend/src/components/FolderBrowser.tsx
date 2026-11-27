@@ -10,22 +10,21 @@ import {
   Text,
   Title,
 } from '@mantine/core'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { type Item, useFolder, useRefreshLibrary } from '../api/lightroom'
 import { Problem } from './Problem'
 
-const folderLink = (id: string) => `/lightroom/folders/${encodeURIComponent(id)}`
-const albumLink = (id: string) => `/lightroom/albums/${encodeURIComponent(id)}`
+type Address = (id: string) => string
 
-function Entries({
-  title,
-  items,
-  to,
-}: {
+interface EntriesProps {
   title: string
   items: Item[]
-  to: (id: string) => string
-}) {
+  to: Address
+  note?: (id: string) => ReactNode
+}
+
+function Entries({ title, items, to, note }: EntriesProps) {
   if (items.length === 0) return null
   return (
     <Stack gap="xs">
@@ -35,6 +34,7 @@ function Entries({
           <li key={item.id} style={{ listStyle: 'none' }}>
             <Paper component={Link} to={to(item.id)} withBorder p="md" display="block" c="inherit">
               {item.name}
+              {note?.(item.id)}
             </Paper>
           </li>
         ))}
@@ -43,7 +43,14 @@ function Entries({
   )
 }
 
-export function FolderBrowser({ folderId }: { folderId: string | undefined }) {
+interface Props {
+  folderId: string | undefined
+  folderLink: Address
+  albumLink: Address
+  albumNote?: (id: string) => ReactNode
+}
+
+export function FolderBrowser({ folderId, folderLink, albumLink, albumNote }: Props) {
   const query = useFolder(folderId)
   const refresh = useRefreshLibrary(folderId)
 
@@ -78,7 +85,7 @@ export function FolderBrowser({ folderId }: { folderId: string | undefined }) {
       </Group>
       {refresh.isError && <Problem error={refresh.error} retry={() => refresh.mutate()} />}
       <Entries title="Folders" items={folders} to={folderLink} />
-      <Entries title="Albums" items={albums} to={albumLink} />
+      <Entries title="Albums" items={albums} to={albumLink} note={albumNote} />
       {folders.length + albums.length === 0 && <Text>This folder is empty.</Text>}
       {query.isError && <Problem error={query.error} retry={() => void query.fetchNextPage()} />}
       {query.hasNextPage && (
