@@ -15,7 +15,7 @@ import { ImageSource } from '../components/ImageSource'
 import { PhotoRows, PhotoTile } from '../components/PhotoRows'
 import { useGallery, usePublicSource } from '../public/source'
 
-/** The front page: published visits, newest first. */
+/** The front page: published visits, in the owner's troll order. */
 export function GalleryPage({ notice }: { notice?: ReactNode }) {
   const source = usePublicSource()
   const [params, setParams] = useSearchParams()
@@ -112,7 +112,7 @@ export function GalleryPage({ notice }: { notice?: ReactNode }) {
                 disabled={query.data.page <= 1}
                 onClick={() => set('page', String(query.data.page - 1))}
               >
-                Newer
+                Previous
               </Button>
               <Text>
                 Page {query.data.page} of {query.data.pages}
@@ -122,7 +122,7 @@ export function GalleryPage({ notice }: { notice?: ReactNode }) {
                 disabled={query.data.page >= query.data.pages}
                 onClick={() => set('page', String(query.data.page + 1))}
               >
-                Older
+                Next
               </Button>
             </Group>
           )}

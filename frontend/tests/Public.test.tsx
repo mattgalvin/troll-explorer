@@ -98,7 +98,7 @@ describe('gallery', () => {
     )
     expect(screen.getByText(/artworks by/)).toHaveTextContent('unofficial personal project')
     expect(screen.queryByRole('button', { name: 'Manage' })).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Older' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     expect(await screen.findByText('Page 2 of 2')).toBeInTheDocument()
     choose('Country', 'Denmark') // returns to the first page
     expect(await screen.findByText('No visits match these filters.')).toBeInTheDocument()

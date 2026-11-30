@@ -332,6 +332,7 @@ describe('lists', () => {
         country: null,
         visited: true,
         cover: null,
+        state: 'draft',
       },
       {
         id: 2,
@@ -341,6 +342,7 @@ describe('lists', () => {
         country: null,
         visited: false,
         cover: null,
+        state: null,
       },
     ]
     show('/map', { 'GET /api/trolls': () => json(trolls) })

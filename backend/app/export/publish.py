@@ -35,6 +35,7 @@ class Changes:
     photos_changed: int
     photos_removed: int
     other_files: int  # the pages and shared data
+    reordered: bool  # visits in both are listed in a different order
 
     def lines(self) -> list[str]:
         found: list[str] = []
@@ -49,6 +50,8 @@ class Changes:
             f"Photos: {self.photos_added} added, {self.photos_changed} changed, "
             f"{self.photos_removed} removed"
         )
+        if self.reordered:
+            found.append("The troll order has changed")
         if self.other_files:
             found.append(f"Page and index files changed: {self.other_files}")
         return found
@@ -117,6 +120,7 @@ def compare(repository: Repository, old: str | None, tree: str) -> Changes:
         photos_changed=kinds.count("M"),
         photos_removed=kinds.count("D"),
         other_files=sum(not (_PHOTO.fullmatch(name) or _VISIT.fullmatch(name)) for name in files),
+        reordered=[i for i in before if i in after] != [i for i in after if i in before],
     )
 
 

@@ -58,7 +58,7 @@ def _page(db: Session, visit: Visit) -> VisitPage:
 def list_visits(
     session: CurrentSession,
     db: Database,
-    sort: Literal["newest", "oldest"] = "newest",
+    sort: Literal["order", "newest", "oldest"] = "order",
     country: str | None = None,
     state: Literal["draft", "published"] | None = None,
 ) -> VisitList:
@@ -79,7 +79,9 @@ def list_visits(
         if (country is None or (troll.country or "").casefold() == country.casefold())
         and (state is None or visit.state == state)
     ]
-    chosen.sort(key=lambda row: (row[0].visit_date, row[0].id), reverse=sort == "newest")
+    chosen.sort(key=lambda row: (row[0].visit_date, row[0].id), reverse=sort != "oldest")
+    if sort == "order":  # a troll's own visits stay newest first
+        chosen.sort(key=lambda row: (row[1].position, row[1].id))
     return VisitList(
         countries=sorted(countries.values(), key=str.casefold),
         visits=[

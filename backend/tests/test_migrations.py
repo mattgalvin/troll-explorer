@@ -77,3 +77,38 @@ def test_removing_the_display_name_keeps_the_owner(tmp_path: Path) -> None:
         assert db.execute(text("SELECT user_id FROM trolls")).scalar() == 1
         assert db.execute(text("PRAGMA foreign_key_check")).all() == []
     engine.dispose()
+
+
+def test_trolls_start_newest_visit_first(tmp_path: Path) -> None:
+    url = f"sqlite:///{tmp_path / 'test.db'}"
+    migrate(url, "0006")
+    engine = build_engine(url)
+    with engine.begin() as db:
+        db.execute(text(f"INSERT INTO users VALUES (1, 's', 'e@x', {NOW}, {NOW}, {NOW})"))
+        for troll, name in enumerate(["old", "zed", "new", "Abe"], start=1):
+            db.execute(
+                text(
+                    "INSERT INTO trolls (id, user_id, public_id, name, latitude, longitude,"
+                    f" status, created_at, updated_at) VALUES ({troll}, 1, 't{troll}',"
+                    f" '{name}', 1, 2, 'unknown', {NOW}, {NOW})"
+                )
+            )
+        for troll, day in ((1, "2025-01-01"), (3, "2026-01-01")):
+            db.execute(
+                text(
+                    "INSERT INTO visits (user_id, troll_id, public_id, album_id, visit_date,"
+                    f" state, created_at, updated_at) VALUES (1, {troll}, 'v{troll}', 'a',"
+                    f" '{day}', 'draft', {NOW}, {NOW})"
+                )
+            )
+    engine.dispose()
+
+    migrate(url)
+
+    engine = build_engine(url)
+    with engine.connect() as db:
+        order = db.execute(text("SELECT name FROM trolls ORDER BY position")).scalars().all()
+        assert order == ["new", "old", "Abe", "zed"]
+        assert db.execute(text("SELECT count(*) FROM visits")).scalar() == 2
+        assert db.execute(text("PRAGMA foreign_key_check")).all() == []
+    engine.dispose()

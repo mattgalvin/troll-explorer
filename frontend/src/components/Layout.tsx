@@ -4,13 +4,13 @@ import { type Account, useSignOut } from '../api/account'
 import { Frame } from './Frame'
 
 const OWNER_PAGES = [
-  { to: '/trolls/new', label: 'Add troll' },
+  { to: '/trolls', label: 'Manage trolls' },
   { to: '/map', label: 'My map' },
   { to: '/visits', label: 'Visits' },
   { to: '/lightroom', label: 'Lightroom' },
 ]
 
-// Owner pages the menu has no item for, such as a troll's page, still belong to it
+// Pages under these, such as a visit's editing page, still belong to the menu
 const OWNER_AREAS = ['/trolls', '/map', '/visits', '/lightroom']
 
 const within = (path: string, page: string) => path === page || path.startsWith(`${page}/`)

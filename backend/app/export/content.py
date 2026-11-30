@@ -69,7 +69,7 @@ def _private_values(db: Session, settings: Settings) -> frozenset[tuple[str, str
 
 def read_content(engine: Engine, settings: Settings) -> Content:
     with Session(engine) as db:
-        rows = db.execute(queries.published()).all()  # newest first
+        rows = db.execute(queries.published()).all()  # in the owner's order
         countries, trolls = queries.filter_options(rows)
         entries = [
             SiteGalleryEntry(
