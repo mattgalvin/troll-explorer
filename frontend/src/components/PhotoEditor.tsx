@@ -1,15 +1,4 @@
-import {
-  Badge,
-  Button,
-  Card,
-  Group,
-  Loader,
-  Radio,
-  Stack,
-  Text,
-  TextInput,
-  Title,
-} from '@mantine/core'
+import { Badge, Button, Group, Loader, Radio, Stack, Text, TextInput, Title } from '@mantine/core'
 import { useState } from 'react'
 import { describePhoto } from '../api/describe'
 import {
@@ -23,6 +12,7 @@ import {
 import { PhotoRows, PhotoThumb, PhotoTile } from './PhotoRows'
 import { Problem } from './Problem'
 import { SaveFailure } from './SaveFailure'
+import { SortableList } from './SortableList'
 import { TrollLocationAction } from './TrollLocationAction'
 
 interface Chosen {
@@ -71,12 +61,6 @@ export function PhotoEditor({ visit }: { visit: VisitPage }) {
     setChanged(true)
     save.reset()
   }
-  const move = (from: number, by: number) => {
-    const next = [...photos]
-    const [photo] = next.splice(from, 1)
-    next.splice(from + by, 0, photo)
-    edit(next)
-  }
 
   return (
     <Stack>
@@ -87,91 +71,81 @@ export function PhotoEditor({ visit }: { visit: VisitPage }) {
         </Text>
       )}
       {photos.length === 0 && <Text>No photos selected.</Text>}
-      <Stack component="ol" p={0} m={0} gap="xs">
-        {photos.map((photo, index) => {
+      {photos.length > 1 && (
+        <Text size="sm" c="dimmed">
+          Drag a photo by its handle to change the order.
+        </Text>
+      )}
+      <SortableList
+        items={photos}
+        id={(photo) => photo.asset_id}
+        name={(_, index) => `photo ${index + 1}`}
+        onReorder={edit}
+      >
+        {(photo, index) => {
           const label = describePhoto(photo.captured_at, index + 1)
           return (
-            <Card key={photo.asset_id} component="li" withBorder style={{ listStyle: 'none' }}>
-              <Group align="flex-start" wrap="nowrap">
-                <PhotoThumb
-                  assetId={photo.asset_id}
-                  alt={label}
-                  height={120}
-                  photoWidth={details.get(photo.asset_id)?.width}
-                  photoHeight={details.get(photo.asset_id)?.height}
+            <Group align="flex-start" wrap="nowrap" flex={1} miw={0}>
+              <PhotoThumb
+                assetId={photo.asset_id}
+                alt={label}
+                height={90}
+                photoWidth={details.get(photo.asset_id)?.width}
+                photoHeight={details.get(photo.asset_id)?.height}
+              />
+              <Stack gap={6} flex={1}>
+                {gone.has(photo.asset_id) ? (
+                  <Badge color="red">Not available in Lightroom</Badge>
+                ) : (
+                  inAlbum &&
+                  !inAlbum.has(photo.asset_id) && (
+                    <Badge color="yellow">No longer in this album</Badge>
+                  )
+                )}
+                <TextInput
+                  label={`Caption for photo ${index + 1}`}
+                  maxLength={500}
+                  value={photo.caption}
+                  onChange={(event) => {
+                    const caption = event.currentTarget.value
+                    edit(photos.map((p, i) => (i === index ? { ...p, caption } : p)))
+                  }}
                 />
-                <Stack gap={6} flex={1}>
-                  {gone.has(photo.asset_id) ? (
-                    <Badge color="red">Not available in Lightroom</Badge>
-                  ) : (
-                    inAlbum &&
-                    !inAlbum.has(photo.asset_id) && (
-                      <Badge color="yellow">No longer in this album</Badge>
-                    )
-                  )}
-                  <TextInput
-                    label={`Caption for photo ${index + 1}`}
-                    maxLength={500}
-                    value={photo.caption}
-                    onChange={(event) => {
-                      const caption = event.currentTarget.value
-                      edit(photos.map((p, i) => (i === index ? { ...p, caption } : p)))
+                <Group gap="xs">
+                  <Radio
+                    name="cover"
+                    label="Cover"
+                    aria-label={`Photo ${index + 1} is the cover`}
+                    checked={photo.asset_id === cover}
+                    onChange={() => {
+                      setCover(photo.asset_id)
+                      setChanged(true)
+                      save.reset()
                     }}
                   />
-                  <Group gap="xs">
-                    <Radio
-                      name="cover"
-                      label="Cover"
-                      aria-label={`Photo ${index + 1} is the cover`}
-                      checked={photo.asset_id === cover}
-                      onChange={() => {
-                        setCover(photo.asset_id)
-                        setChanged(true)
-                        save.reset()
-                      }}
-                    />
-                    <Button
-                      size="compact-sm"
-                      variant="default"
-                      disabled={index === 0}
-                      aria-label={`Move photo ${index + 1} up`}
-                      onClick={() => move(index, -1)}
-                    >
-                      Up
-                    </Button>
-                    <Button
-                      size="compact-sm"
-                      variant="default"
-                      disabled={index === photos.length - 1}
-                      aria-label={`Move photo ${index + 1} down`}
-                      onClick={() => move(index, 1)}
-                    >
-                      Down
-                    </Button>
-                    <TrollLocationAction
-                      photo={details.get(photo.asset_id)}
-                      label={`photo ${index + 1}`}
-                      troll={troll}
-                      onSet={place.mutate}
-                      pending={place.isPending}
-                      size="compact-sm"
-                    />
-                    <Button
-                      size="compact-sm"
-                      variant="subtle"
-                      color="red"
-                      aria-label={`Remove photo ${index + 1}`}
-                      onClick={() => edit(photos.filter((_, i) => i !== index))}
-                    >
-                      Remove
-                    </Button>
-                  </Group>
-                </Stack>
-              </Group>
-            </Card>
+                  <TrollLocationAction
+                    photo={details.get(photo.asset_id)}
+                    label={`photo ${index + 1}`}
+                    troll={troll}
+                    onSet={place.mutate}
+                    pending={place.isPending}
+                    size="compact-sm"
+                  />
+                  <Button
+                    size="compact-sm"
+                    variant="subtle"
+                    color="red"
+                    aria-label={`Remove photo ${index + 1}`}
+                    onClick={() => edit(photos.filter((_, i) => i !== index))}
+                  >
+                    Remove
+                  </Button>
+                </Group>
+              </Stack>
+            </Group>
           )
-        })}
-      </Stack>
+        }}
+      </SortableList>
 
       <SaveFailure error={place.error} title="The troll was not moved" />
       <Text role="status" size="sm">

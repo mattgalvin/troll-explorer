@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { TrollSummary } from '../src/api/trolls'
+import { move, placeSortableRows } from './drag'
 import { json, type Routes, show } from './render'
 
 // The maps have their own tests
@@ -86,6 +87,8 @@ const sent = (fetch: ReturnType<typeof show>, method: string, url: string) => {
 }
 
 describe('editing a visit', () => {
+  placeSortableRows()
+
   it('saves captions, order, cover, removals and additions together', async () => {
     const fetch = show(
       '/visits/v1/edit',
@@ -95,8 +98,8 @@ describe('editing a visit', () => {
     expect(screen.getByRole('button', { name: 'Save photos' })).toBeDisabled()
     type(/Story/, 'Typed but not saved')
     fireEvent.click(await screen.findByRole('button', { name: /Add album Photo 1/ }))
-    click('Move photo 3 up')
-    click('Move photo 2 up')
+    await move('photo 3', 'ArrowUp')
+    await move('photo 2', 'ArrowUp')
     fireEvent.click(screen.getByRole('radio', { name: 'Photo 3 is the cover' }))
     type('Caption for photo 1', 'New one')
     expect(screen.getByText('Unsaved photo changes')).toBeInTheDocument()
