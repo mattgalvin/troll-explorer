@@ -3,10 +3,8 @@
 A personal web application for documenting visits to Thomas Dambo's trolls, using photos from
 Adobe Lightroom. Unofficial, and not affiliated with the artist.
 
-- [Requirements](docs/requirements.md)
-- [Implementation plan](docs/implementation-plan.md)
-- [Static site plan](docs/static-site-plan.md): publishing the public pages to GitHub Pages
-- [Deployment plan](docs/deployment-plan.md): packaging and hardening, deferred
+- [Requirements](docs/requirements.md): what the application does
+- [Plans](docs/README.md): how each round of work was designed, and the document conventions
 
 ## Set up
 
@@ -129,7 +127,7 @@ scripts/check.sh
 | `backend/` | FastAPI application, database migrations and tests |
 | `frontend/` | React application (TypeScript, Vite, Mantine) |
 | `scripts/` | Set-up, run and check commands |
-| `docs/` | Requirements and plan |
+| `docs/` | Requirements and plans |
 | `spikes/` | Throwaway investigations |
 
 ## Secrets
