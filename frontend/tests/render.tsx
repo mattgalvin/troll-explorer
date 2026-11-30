@@ -23,6 +23,16 @@ export function Sources({ children }: { children: ReactNode }) {
   )
 }
 
+/** Answers every media query one way. Without this, the screen counts as narrow. */
+export function wideScreen() {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: query === '(min-width: 48em)',
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }))
+}
+
 export type Routes = Record<string, () => Response>
 
 export const emptyGallery = {
