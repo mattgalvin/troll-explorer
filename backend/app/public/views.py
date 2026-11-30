@@ -1,6 +1,5 @@
 """Turning stored records into the public types, one field at a time."""
 
-from app.auth.models import User
 from app.public.schemas import (
     GalleryEntry,
     MapEntry,
@@ -44,13 +43,12 @@ def map_entry(troll: Troll, visit: Visit) -> MapEntry:
     )
 
 
-def visit_view(troll: Troll, visit: Visit, owner: User) -> PublicVisit:
+def visit_view(troll: Troll, visit: Visit) -> PublicVisit:
     return PublicVisit(
         id=visit.public_id,
         visit_date=visit.visit_date,
         title=visit.title,
         story=visit.story,
-        author=owner.display_name,
         troll=PublicTroll(
             id=troll.public_id,
             name=troll.name,

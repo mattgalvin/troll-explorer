@@ -12,7 +12,6 @@ class User(Timestamps, Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     google_sub: Mapped[str] = mapped_column(String(255), unique=True)
     email: Mapped[str] = mapped_column(String(320))
-    display_name: Mapped[str | None] = mapped_column(String(80))
     last_sign_in_at: Mapped[datetime] = mapped_column(UTCDateTime)
 
 

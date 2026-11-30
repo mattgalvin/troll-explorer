@@ -43,7 +43,6 @@ class PublicVisit(BaseModel):
     visit_date: date
     title: str | None
     story: str | None
-    author: str | None  # the owner's chosen display name
     troll: PublicTroll
     photos: list[PublicPhoto]
 

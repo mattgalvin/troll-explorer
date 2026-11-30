@@ -166,7 +166,7 @@ def preview(visit_id: str, session: CurrentSession, db: Database) -> Preview:
     """The visit exactly as the public will see it, plus where the owner can load its photos."""
     visit = find_visit(db, session.user_id, visit_id)
     return Preview(
-        visit=public_views.visit_view(db.get_one(Troll, visit.troll_id), visit, session.user),
+        visit=public_views.visit_view(db.get_one(Troll, visit.troll_id), visit),
         state=visit.state,
         assets={p.public_id: p.asset_id for p in visit.photos},
     )

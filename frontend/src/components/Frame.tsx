@@ -2,7 +2,7 @@ import { Anchor, AppShell, Container, Group, Text } from '@mantine/core'
 import type { ReactNode } from 'react'
 import { Link, Outlet } from 'react-router'
 
-export function NavLink({ to, children }: { to: string; children: string }) {
+function NavLink({ to, children }: { to: string; children: string }) {
   return (
     <Anchor component={Link} to={to} style={{ whiteSpace: 'nowrap' }}>
       {children}

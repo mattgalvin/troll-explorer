@@ -3,7 +3,6 @@ import { ApiError, api } from './client'
 
 export interface Account {
   email: string
-  display_name: string | null
   csrf_token: string
 }
 
@@ -37,20 +36,6 @@ export function useSignOut(account: Account) {
   return useMutation({
     mutationFn: () => api<void>('/auth/logout', { method: 'POST', csrfToken: account.csrf_token }),
     onSuccess: () => queryClient.setQueryData(key, null),
-    onError: useSessionEndHandler(),
-  })
-}
-
-export function useSaveDisplayName(account: Account) {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (displayName: string) =>
-      api<Account>('/api/me', {
-        method: 'PATCH',
-        body: { display_name: displayName },
-        csrfToken: account.csrf_token,
-      }),
-    onSuccess: (saved) => queryClient.setQueryData(key, saved),
     onError: useSessionEndHandler(),
   })
 }

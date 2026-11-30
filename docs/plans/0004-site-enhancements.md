@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Approved 2026-11-30; no phase started |
+| Status | In progress: phases 0 and 1 complete. Approved 2026-11-30 |
 | Created | 2026-11-30 |
 | Completed | Not completed |
 | Requirements | Based on [requirements](../requirements.md) v1.6; produced v1.7 |

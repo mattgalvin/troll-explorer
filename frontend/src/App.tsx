@@ -20,7 +20,6 @@ import { PublicVisitPage } from './pages/PublicVisitPage'
 import { LightroomPage } from './pages/LightroomPage'
 import { NewTrollPage } from './pages/NewTrollPage'
 import { ReviewTrollPage } from './pages/ReviewTrollPage'
-import { SettingsPage } from './pages/SettingsPage'
 import { StatusPage } from './pages/StatusPage'
 import { TrollPage } from './pages/TrollPage'
 import { PublicSourceContext } from './public/source'
@@ -45,10 +44,6 @@ export function AppRoutes() {
             <Route index element={<GalleryPage notice={<SignInProblem />} />} />
             <Route path="gallery/map" element={<PublicMapPage />} />
             <Route path="gallery/:visitId" element={<PublicVisitPage />} />
-            <Route
-              path="settings"
-              element={account ? <SettingsPage account={account} /> : <Navigate to="/" replace />}
-            />
             {account && (
               <>
                 <Route path="lightroom" element={<LightroomPage account={account} />} />

@@ -160,28 +160,20 @@ def test_sign_in_not_configured(settings: Settings) -> None:
     assert response.headers["location"] == "/?error=not_configured"
 
 
-@pytest.mark.parametrize(
-    ("method", "path"), [("GET", "/api/me"), ("PATCH", "/api/me"), ("POST", "/auth/logout")]
-)
+@pytest.mark.parametrize(("method", "path"), [("GET", "/api/me"), ("POST", "/auth/logout")])
 def test_private_routes_need_a_session(client: TestClient, method: str, path: str) -> None:
-    assert client.request(method, path, json={"display_name": "x"}).status_code == 401
+    assert client.request(method, path).status_code == 401
     client.cookies.set(SESSION, "made-up")
-    assert client.request(method, path, json={"display_name": "x"}).status_code == 401
+    assert client.request(method, path).status_code == 401
 
 
 @pytest.mark.parametrize("headers", [{}, {"X-CSRF-Token": "wrong"}])
-@pytest.mark.parametrize(("method", "path"), [("PATCH", "/api/me"), ("POST", "/auth/logout")])
 def test_changes_need_the_csrf_token(
-    client: TestClient,
-    fake_google: FakeGoogle,
-    method: str,
-    path: str,
-    headers: dict[str, str],
+    client: TestClient, app: FastAPI, fake_google: FakeGoogle, headers: dict[str, str]
 ) -> None:
     fake_google.sign_in(client)
-    response = client.request(method, path, json={"display_name": "x"}, headers=headers)
-    assert response.status_code == 403
-    assert client.get("/api/me").json()["display_name"] is None
+    assert client.post("/auth/logout", headers=headers).status_code == 403
+    assert count(app, UserSession) == 1
 
 
 def test_sign_out_ends_the_session_on_the_server(
@@ -209,25 +201,6 @@ def test_changing_the_owner_ends_access(
     fake_google.sign_in(client)
     app.state.settings.owner_email = "new-owner@example.com"
     assert client.get("/api/me").status_code == 401
-
-
-def test_display_name_is_saved_tidied_and_cleared(
-    client: TestClient, fake_google: FakeGoogle
-) -> None:
-    fake_google.sign_in(client)
-    headers = csrf(client)
-
-    def save(name: str | None) -> tuple[int, Any]:
-        response = client.patch("/api/me", json={"display_name": name}, headers=headers)
-        return response.status_code, response.json().get("display_name")
-
-    assert save("  Troll Hunter ") == (200, "Troll Hunter")
-    fake_google.sign_in(client)  # kept across sign-ins
-    headers = csrf(client)
-    assert client.get("/api/me").json()["display_name"] == "Troll Hunter"
-    assert save("   ") == (200, None)
-    assert save("x" * 81)[0] == 422
-    assert save("two\nlines")[0] == 422
 
 
 def test_sign_in_is_rate_limited(settings: Settings) -> None:

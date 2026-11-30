@@ -30,7 +30,6 @@ const visit = {
   visit_date: '2026-05-01',
   title: 'Spring walk',
   story: 'We **walked**. <b>raw</b>',
-  author: 'Troll Hunter',
   troll: {
     id: 't1',
     name: 'Big Pete',
@@ -98,7 +97,7 @@ describe('gallery', () => {
       '/api/public/images/pub1/640',
     )
     expect(screen.getByText(/artworks by/)).toHaveTextContent('unofficial personal project')
-    expect(screen.queryByRole('link', { name: 'Add troll' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Manage' })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Older' }))
     expect(await screen.findByText('Page 2 of 2')).toBeInTheDocument()
     choose('Country', 'Denmark') // returns to the first page
@@ -119,7 +118,7 @@ describe('public visit', () => {
       'GET /api/public/visits/v1': () => json(visit),
     })
     expect(await screen.findByRole('heading', { name: 'Big Pete' })).toBeInTheDocument()
-    expect(screen.getByText('Visited 2026-05-01 by Troll Hunter')).toBeInTheDocument()
+    expect(screen.getByText('Visited 2026-05-01')).toBeInTheDocument()
     expect(screen.getByText('walked').tagName).toBe('STRONG')
     expect(document.querySelector('b')).toBeNull()
     expect(screen.queryByRole('link', { name: 'Official page' })).not.toBeInTheDocument()

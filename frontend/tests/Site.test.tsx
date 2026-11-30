@@ -45,7 +45,6 @@ const visit = {
   visit_date: '2026-05-01',
   title: null,
   story: 'We walked.',
-  author: null,
   troll: {
     id: 't1',
     name: 'Troll t1',

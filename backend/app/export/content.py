@@ -80,10 +80,7 @@ def read_content(engine: Engine, settings: Settings) -> Content:
         return Content(
             gallery=SiteGallery(visits=entries, countries=countries, trolls=trolls),
             map=queries.map_entries(rows),
-            visits=[
-                views.visit_view(troll, visit, db.get_one(User, visit.user_id))
-                for visit, troll in rows
-            ],
+            visits=[views.visit_view(troll, visit) for visit, troll in rows],
             config=PublicConfig(
                 map_tile_url=settings.map_tile_url, map_attribution=settings.map_attribution
             ),
