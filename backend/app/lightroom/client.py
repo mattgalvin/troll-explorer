@@ -4,11 +4,13 @@ import asyncio
 import json
 import logging
 import re
+import ssl
 from typing import Any
 from urllib.parse import urljoin, urlsplit
 
 import httpx
 
+from app.config import Settings
 from app.lightroom.connection import Connections
 from app.lightroom.errors import Lapsed, NotFound, RateLimited, Unavailable
 
@@ -21,6 +23,15 @@ MAX_PAGES = 100
 _PREFIX = re.compile(r"^\s*while\s*\(\s*1\s*\)\s*\{\s*\}\s*")
 _ID = re.compile(r"[A-Za-z0-9_-]{1,64}")
 logger = logging.getLogger(__name__)
+
+
+def build_http(settings: Settings) -> httpx.AsyncClient:
+    """For calls to Adobe and Google. Redirects are followed only where code checks them."""
+    # Certificates are always verified; a custom bundle only adds trusted authorities
+    tls = ssl.create_default_context()
+    if settings.ca_bundle:
+        tls.load_verify_locations(settings.ca_bundle)
+    return httpx.AsyncClient(timeout=30, verify=tls, follow_redirects=False)
 
 
 def check_id(value: str) -> str:

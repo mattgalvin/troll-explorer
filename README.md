@@ -69,6 +69,20 @@ The gallery (`/`), visit pages and the public map (`/gallery/map`) need no sign-
 published visits. Publish a visit from its troll page, editing page or preview. While the
 application runs locally, nobody else on the internet can reach it.
 
+## Export for the static site
+
+```bash
+(cd backend && uv run python -m app.export)
+```
+
+This writes the published visits and copies of their photos to `data/site/`, and checks them for
+private values and photo metadata. It is the first part of publishing to GitHub Pages; building
+the pages and publishing them are not available yet.
+
+Only photos not fetched before come from Lightroom. Add `--refresh-images` to fetch them all
+again after editing or deleting photos in Lightroom, or `--allow-empty` to export with nothing
+published.
+
 ## Check
 
 ```bash

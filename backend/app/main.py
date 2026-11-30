@@ -2,12 +2,10 @@
 
 import asyncio
 import logging
-import ssl
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
-import httpx
 from fastapi import FastAPI, Request, Response
 
 from app.auth import routes as auth_routes
@@ -15,7 +13,7 @@ from app.auth.login import LoginAttempts, RateLimiter
 from app.config import Settings, get_settings
 from app.db import build_engine
 from app.lightroom import routes as lightroom_routes
-from app.lightroom.client import LightroomClient
+from app.lightroom.client import LightroomClient, build_http
 from app.lightroom.connection import Connections
 from app.lightroom.errors import LightroomError
 from app.lightroom.library import Library
@@ -32,11 +30,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level)
     engine = build_engine(settings.database_url)
-    # Certificates are always verified; a custom bundle only adds trusted authorities
-    tls = ssl.create_default_context()
-    if settings.ca_bundle:
-        tls.load_verify_locations(settings.ca_bundle)
-    http = httpx.AsyncClient(timeout=30, verify=tls, follow_redirects=False)
+    http = build_http(settings)
     connections = Connections(engine, settings, http)
     lightroom = LightroomClient(http, connections, settings.adobe_client_id)
 

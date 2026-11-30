@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Approved; phase 0 complete |
+| Status | Approved; phases 0 and 1 complete |
 | Date | 2026-11-30 |
 | Based on | [requirements.md](requirements.md), approved v1.6 |
 | Relates to | [deployment-plan.md](deployment-plan.md) |
@@ -69,13 +69,19 @@ A command, `python -m app.export`, in a new `backend/app/export/` package.
   images/<photo id>-<size>.jpg
   ```
 
+  The output folder is `data/site/`.
 - Fetches images with `Library.image`, which already removes metadata, using the stored
   Lightroom connection. It waits and retries when rate limited.
 - Keeps downloaded images in `data/image-cache/` (ignored by git), so later publishes fetch only
-  new photos. **Edits made in Lightroom are picked up only with `--refresh-images`**, which
-  fetches everything again and also reveals photos deleted there.
+  new photos. Copies of photos no longer published are deleted. **Edits made in Lightroom are
+  picked up only with `--refresh-images`**, which fetches everything again and also reveals
+  photos deleted there.
 - Builds the output from empty each time, so unpublished content cannot linger.
-- Stops with a clear message, publishing nothing, if any image cannot be fetched.
+- Stops with a clear message, leaving no output, if any image cannot be fetched or the content
+  changes while it runs. Photos that Lightroom no longer provides are all listed.
+- Refuses to write an empty site without `--allow-empty`.
+- Runs the output checks of section 3.3 step 3 before finishing. They also reject the IDs of
+  drafts and of unpublished trolls, and application secrets.
 
 Image sizes: the pages use `thumbnail2x`, `640`, `1280` and `2048`. Export only `640` and
 `2048`, and map the other two to them. This saves space, at the cost of phones downloading a
@@ -121,9 +127,9 @@ A second build of the same React code, `npm run build:site`, with its own entry 
 4. Show a summary: visits and photos added, changed and removed, and total size.
 5. Ask for confirmation, then push.
 
-Options: `--preview` serves the built site locally and pushes nothing; `--refresh-images` is
-described above. Publishing an empty gallery needs an extra flag, to guard against pointing at
-the wrong database.
+Options: `--preview` serves the built site locally and pushes nothing. The exporter's
+`--refresh-images` and `--allow-empty` are passed on to it; the second guards against pointing
+at the wrong database.
 
 **Branch handling.** Each publish replaces `gh-pages` with a single commit that has no parent,
 and force-pushes it. This stops old images piling up in the repository's history. The script
@@ -138,7 +144,8 @@ publish", so update that wording and the README. Preview and the local public pa
 
 ## 4. Phases
 
-One branch and pull request each, as before.
+One branch and pull request each, as before. In phase 2, the output checks must also accept the
+built front-end files.
 
 | Phase | Work | Done when |
 |---|---|---|
@@ -167,9 +174,9 @@ Decided on 2026-11-30:
 | Photographs of the trolls | The owner's position is that the trolls are in public places, so photos of them may be shared for non-commercial use. The site is not used commercially: no advertising, sales or paid access |
 | Adobe terms | The owner's position is that the API does not restrict this, as it only supplies the owner's own photos. Adobe's terms have not been reviewed for this plan |
 
-Search engine indexing is still to be decided before the first publish (requirements section
-11). No other checks block it. Credit to Thomas Dambo as the trolls' artist, and the
-unofficial-project notice, stay on every page (GAL-5).
+Search engines may index the site; nothing is done to prevent it. No checks block the first
+publish. Credit to Thomas Dambo as the trolls' artist, and the unofficial-project notice, stay
+on every page (GAL-5).
 
 ## 6. Risks
 

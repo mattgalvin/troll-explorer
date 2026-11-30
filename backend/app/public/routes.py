@@ -7,16 +7,16 @@ from contextlib import asynccontextmanager
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
-from sqlalchemy import Row, Select, select
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy import Row, select
+from sqlalchemy.orm import Session
 
 from app.auth.models import User
 from app.db import get_db
 from app.lightroom.errors import LightroomError, NotFound
 from app.lightroom.library import Size
 from app.lightroom.routes import IMAGE_CACHE_SECONDS, LibraryDep
-from app.public import views
-from app.public.schemas import Gallery, GalleryEntry, MapEntry, Option, PublicVisit
+from app.public import queries, views
+from app.public.schemas import Gallery, MapEntry, PublicVisit
 from app.trolls.models import Troll
 from app.visits.models import PUBLISHED, Photo, Visit
 
@@ -69,16 +69,6 @@ def limit_images(request: Request) -> None:
 router = APIRouter(prefix="/api/public", tags=["public"])
 
 
-def _published() -> Select[Visit, Troll]:
-    return (
-        select(Visit, Troll)
-        .join(Troll, Visit.troll_id == Troll.id)
-        .where(Visit.state == PUBLISHED)
-        .options(selectinload(Visit.photos))
-        .order_by(Visit.visit_date.desc(), Visit.id.desc())
-    )
-
-
 def _matching(
     rows: Sequence[Row[Visit, Troll]], country: str | None, troll: str | None
 ) -> list[Row[Visit, Troll]]:
@@ -98,43 +88,27 @@ def gallery(
     page: Annotated[int, Query(ge=1, le=10_000)] = 1,
 ) -> Gallery:
     # Filtering in Python is ample for the hundreds of visits expected
-    rows = db.execute(_published()).all()
-    countries: dict[str, str] = {}
-    trolls: dict[str, str] = {}
-    for _, found in rows:
-        trolls[found.public_id] = found.name
-        if found.country:
-            countries.setdefault(found.country.casefold(), found.country)
+    rows = db.execute(queries.published()).all()
+    countries, trolls = queries.filter_options(rows)
     chosen = _matching(rows, country, troll)
     pages = max(1, -(-len(chosen) // PAGE_SIZE))
     page = min(page, pages)
     return Gallery(
         visits=[
-            GalleryEntry(
-                id=visit.public_id,
-                visit_date=visit.visit_date,
-                title=visit.title,
-                troll_name=found.name,
-                country=found.country,
-                region=found.region,
-                cover=views.cover_view(visit),
-            )
+            views.gallery_entry(found, visit)
             for visit, found in chosen[(page - 1) * PAGE_SIZE : page * PAGE_SIZE]
         ],
         total=len(chosen),
         page=page,
         pages=pages,
-        countries=sorted(countries.values(), key=str.casefold),
-        trolls=sorted(
-            (Option(id=key, name=name) for key, name in trolls.items()),
-            key=lambda option: option.name.casefold(),
-        ),
+        countries=countries,
+        trolls=trolls,
     )
 
 
 @router.get("/visits/{visit_id}", dependencies=[Depends(limit_data)])
 def read_visit(visit_id: str, db: Database) -> PublicVisit:
-    row = db.execute(_published().where(Visit.public_id == visit_id)).first()
+    row = db.execute(queries.published().where(Visit.public_id == visit_id)).first()
     if row is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Visit not found")
     visit, troll = row
@@ -144,21 +118,7 @@ def read_visit(visit_id: str, db: Database) -> PublicVisit:
 @router.get("/map", dependencies=[Depends(limit_data)])
 def public_map(db: Database) -> list[MapEntry]:
     """Trolls with at least one published visit."""
-    found: dict[int, MapEntry] = {}
-    for visit, troll in db.execute(_published()).all():  # newest first
-        found.setdefault(
-            troll.id,
-            MapEntry(
-                id=troll.public_id,
-                name=troll.name,
-                latitude=troll.latitude,
-                longitude=troll.longitude,
-                visit_id=visit.public_id,
-                visit_date=visit.visit_date,
-                cover=views.cover_view(visit),
-            ),
-        )
-    return sorted(found.values(), key=lambda entry: entry.name.casefold())
+    return queries.map_entries(db.execute(queries.published()).all())
 
 
 def _unavailable(code: int = status.HTTP_404_NOT_FOUND) -> HTTPException:

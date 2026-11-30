@@ -72,6 +72,18 @@ class Gallery(BaseModel):
     trolls: list[Option]
 
 
+class SiteGalleryEntry(GalleryEntry):
+    troll_id: str  # the static site filters in the browser
+
+
+class SiteGallery(BaseModel):
+    """The whole gallery in one file. The static site filters and pages it."""
+
+    visits: list[SiteGalleryEntry]
+    countries: list[str]
+    trolls: list[Option]
+
+
 class MapEntry(BaseModel):
     id: str
     name: str
