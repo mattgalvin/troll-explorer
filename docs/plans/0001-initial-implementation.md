@@ -1,15 +1,16 @@
-# Troll Explorer: Implementation Plan
+# Troll Explorer: Plan 0001, Initial Implementation
 
 | | |
 |---|---|
-| Status | Approved, v1.1; phases 0 to 5 complete. Phase 6 is deferred to the [deployment plan](deployment-plan.md) |
-| Date | 2026-11-30 |
-| Based on | [requirements.md](requirements.md), approved v1.5 |
+| Status | Complete: phases 0 to 5. Phase 6 moved to [plan 0002](0002-deployment.md) |
+| Created | 2026-11-27 |
+| Completed | 2026-11-27 |
+| Requirements | Based on [requirements](../requirements.md) v1.5 |
 
 ## 1. Approach
 
 - **Working slices:** each phase ends with something usable end to end, with tests.
-- **Native development first:** Python and Node.js run directly in WSL. Docker is part of the deferred [deployment plan](deployment-plan.md).
+- **Native development first:** Python and Node.js run directly in WSL. Docker is part of the deferred [deployment plan](0002-deployment.md).
 - **GitHub pull requests:** one branch and one pull request per phase, merged after review.
 
 ## 2. Technology
@@ -187,7 +188,7 @@ A read-only view of the saved troll is included, so that a used album has somewh
 
 ### Phase 6: Packaging and hardening (deferred)
 
-Moved to the [deployment plan](deployment-plan.md). It is not scheduled. Until it is done, the application runs natively only, and acceptance criterion 7 (Docker Compose) is not met.
+Moved to the [deployment plan](0002-deployment.md). It is not scheduled. Until it is done, the application runs natively only, and acceptance criterion 7 (Docker Compose) is not met.
 
 ## 5. Testing
 

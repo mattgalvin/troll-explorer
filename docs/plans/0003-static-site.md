@@ -1,11 +1,12 @@
-# Troll Explorer: Static Site Plan
+# Troll Explorer: Plan 0003, Static Site
 
 | | |
 |---|---|
 | Status | Complete: phases 0 to 4. Published 2026-11-30; the owner confirmed removing and restoring a visit, and reported that the live checks passed |
-| Date | 2026-11-30 |
-| Based on | [requirements.md](requirements.md), approved v1.6 |
-| Relates to | [deployment-plan.md](deployment-plan.md) |
+| Created | 2026-11-30 |
+| Completed | 2026-11-30 |
+| Requirements | Based on [requirements](../requirements.md) v1.5; produced v1.6 |
+| Relates to | [Plan 0002](0002-deployment.md) |
 
 ## 1. Goal
 

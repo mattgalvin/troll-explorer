@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | Approved, v1.6 |
+| Status | Approved, v1.7 |
 | Date | 2026-11-30 |
-| Next step | Build the exporter ([static site plan](static-site-plan.md), phase 1) |
+| Plans | See the [document index](README.md) |
 
 Priorities: **Must** (required for the first release), **Should** (expected, can slip), **Could** (optional).
 
@@ -62,7 +62,6 @@ The application runs locally only and is not reachable from the internet. Public
 | AUTH-2 | Must | Only the email address set in server configuration may sign in. It must be verified by Google. Other accounts are refused with a clear message and no account is created. |
 | AUTH-3 | Must | The owner can sign out, which ends the session on the server. |
 | AUTH-4 | Must | Sessions expire after a configurable period (30 days). |
-| AUTH-5 | Should | The owner can set a public display name, shown in the gallery. The email address is never shown publicly. |
 | AUTH-6 | Must | The data model links visits and trolls to a user record, so that more users can be added later without restructuring data. |
 
 ### 4.2 Trolls
@@ -79,12 +78,13 @@ The owner adds trolls with the "Add new troll" workflow below. No approval step 
 | TRL-7 | Must | A troll with a visit cannot be deleted until the visit is deleted. |
 | TRL-9 | Must | The design must not prevent adding trolls without an album or a visit later. |
 | TRL-10 | Must | Where a photo has a location, the owner can set the troll's location from it ("Set troll location"): during photo selection for a new troll, when editing a visit, and while viewing the photo. For a saved troll the change is saved at once. |
+| TRL-11 | Must | The owner sets the order of trolls by dragging them. Lists of trolls follow this order, in the application and on the static site. A new troll goes first. |
 
 #### Add new troll workflow
 
 It is very unlikely that a troll will be logged without photos in Lightroom, so adding a troll starts from an album.
 
-1. The owner chooses **Add new troll** and picks a Lightroom album.
+1. The owner chooses **Add troll** on the **Manage trolls** screen and picks a Lightroom album.
 2. The application reads the album and prefills a review screen.
 3. The owner adjusts the values, selects photos and optionally writes about the visit.
 4. Saving creates the troll and its draft visit together.
@@ -112,7 +112,7 @@ It is very unlikely that a troll will be logged without photos in Lightroom, so 
 | VIS-2 | Must | A visit belongs to exactly one troll and has a visit date (required). The first release allows one visit per troll, so a troll is either visited or not. The data model must allow several visits later. |
 | VIS-3 | Must | A visit has an optional title and a story with basic formatting (Markdown, rendered safely). |
 | VIS-7 | Must | New visits are drafts and stay private until published. |
-| VIS-8 | Must | List the owner's visits, sortable by date and filterable by country and publication state. |
+| VIS-8 | Must | List the owner's visits in the troll order (TRL-11), sortable by date and filterable by country and publication state. |
 | VIS-9 | Must | An unvisited troll offers **Add visit**, which starts by picking an album and then works like the new troll workflow, keeping the troll's existing details. |
 
 ### 4.4 Photos from Lightroom
@@ -134,7 +134,7 @@ Photos are managed in Adobe Lightroom. The application does not accept uploads a
 | LR-12 | Should | The owner can change a visit's album, after confirming that the selected photos will be cleared. |
 | LR-13 | Should | A selected photo later removed from the album, but still in Lightroom, stays on the visit until the owner removes it. |
 | LR-14 | Must | Thumbnails show the whole photo in its own orientation, without cropping. This applies to owner and public pages. |
-| LR-15 | Must | Selecting a photo opens a viewer over a greyed-out page. It is sized to the photo with a minimal border, and steps through the photos with left and right controls, arrow keys or a swipe, going round from either end. This applies to owner and public pages. |
+| LR-15 | Must | Selecting a photo opens a viewer. On phones it fills the screen; elsewhere it is sized to the photo, with a minimal border, over a greyed-out page. It steps through the photos with left and right controls, arrow keys or a swipe, going round from either end. This applies to owner and public pages. |
 
 #### Image delivery: live reference
 
@@ -185,7 +185,7 @@ Decision: photo location data is used to help fill in visits and is shown public
 
 | ID | Priority | Requirement |
 |---|---|---|
-| GAL-1 | Must | Browse published visits without signing in, newest visit first, showing cover photo, troll name, location and date. |
+| GAL-1 | Must | Browse published visits without signing in, in the owner's troll order (TRL-11), showing cover photo, troll name, location and date. |
 | GAL-2 | Must | A visit page shows the photos, story, troll details and locations. |
 | GAL-3 | Should | Filter by country or troll, and page through large result sets. |
 | GAL-4 | Could | Shared links show a title, description and image preview in messaging and social apps. This needs metadata written into each page of the static site. Not part of the first version of the site. |
@@ -206,7 +206,7 @@ In the first release every troll is created with a visit, so a troll is unvisite
 
 ### 4.9 Static site
 
-The public pages are published as static files, served by GitHub Pages from a `gh-pages` branch of this repository. The design is in the [static site plan](static-site-plan.md).
+The public pages are published as static files, served by GitHub Pages from a `gh-pages` branch of this repository. The design is in the [static site plan](plans/0003-static-site.md).
 
 | ID | Priority | Requirement |
 |---|---|---|
@@ -224,8 +224,8 @@ The public pages are published as static files, served by GitHub Pages from a `g
 
 | Entity | Main attributes | Relationships |
 |---|---|---|
-| User | Google subject ID, email, display name, created and last sign-in times | Owns trolls and visits |
-| Troll | name, latitude, longitude, description, country, region, year, link, status | Has many visits |
+| User | Google subject ID, email, created and last sign-in times | Owns trolls and visits |
+| Troll | name, latitude, longitude, description, country, region, year, link, status, position in the owner's order | Has many visits |
 | Visit | troll, Lightroom album ID, date, title, story, state (draft or published), publish time, public identifier | Has many photos |
 | Photo | Lightroom catalog and asset IDs, caption, order, cover flag, capture time, latitude and longitude if available, dimensions | Belongs to a visit |
 | Lightroom connection | encrypted tokens, expiry, status | Belongs to a user |
@@ -313,7 +313,7 @@ Likely targets, to be decided later: container hosting on ECS Fargate or App Run
 4. After a site publish, a published visit appears in the gallery and on the public map of the static site, and these pages are usable at phone width.
 5. Unpublishing removes it from both in the application at once, and from the static site, with its images, at the next site publish.
 6. With Lightroom unavailable, the application's public pages still show text and maps with image placeholders, and the published static site is unaffected.
-7. The application starts from a clean checkout with Docker Compose by following the documentation, and data and the Lightroom connection survive a restart. *(Deferred; see the [deployment plan](deployment-plan.md).)*
+7. The application starts from a clean checkout with Docker Compose by following the documentation, and data and the Lightroom connection survive a restart. *(Deferred; see the [deployment plan](plans/0002-deployment.md).)*
 8. No draft content, Lightroom identifier, account detail or image metadata is present on the static site.
 
 ## 11. Open questions
@@ -393,3 +393,8 @@ Script: `spikes/lightroom_probe`. Sample: 50 photos from the 3 albums in the "Th
 | 2026-11-30 | Adobe terms | The owner decided they do not restrict publishing the owner's photos; not reviewed |
 | 2026-11-30 | Approval | Requirements v1.6 approved |
 | 2026-11-30 | Search engines | The static site may be indexed; the site does nothing to prevent it |
+| 2026-11-30 | Display name (replaces the 2026-11-27 site name entry in part) | No public display name; AUTH-5 withdrawn. The site is still named "Troll Explorer" |
+| 2026-11-30 | Troll order (replaces newest first) | The owner orders trolls by dragging, and every list of trolls follows that order |
+| 2026-11-30 | Visit list | Troll order by default; still sortable by date |
+| 2026-11-30 | Phone photo viewer (adds to the 2026-11-27 viewer entry) | Full screen on phones; the dialog stays elsewhere. Zoom is not explicitly supported |
+| 2026-11-30 | Approval | Requirements v1.7 approved with [plan 0004](plans/0004-site-enhancements.md) |

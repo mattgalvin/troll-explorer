@@ -1,11 +1,12 @@
-# Troll Explorer: Deployment Plan
+# Troll Explorer: Plan 0002, Deployment
 
 | | |
 |---|---|
-| Status | Deferred; not scheduled, and may not be carried out |
-| Date | 2026-11-30 |
-| Split from | Phase 6 (packaging and hardening) of the [implementation plan](implementation-plan.md) |
-| Based on | [requirements.md](requirements.md), approved v1.5 |
+| Status | Deferred: not scheduled, and may not be carried out |
+| Created | 2026-11-30 |
+| Completed | Not completed |
+| Requirements | Based on [requirements](../requirements.md) v1.5 |
+| Split from | Phase 6 (packaging and hardening) of [plan 0001](0001-initial-implementation.md) |
 
 ## 1. Starting point
 
@@ -78,7 +79,7 @@ Can be done before 3.1 for native runs only.
 
 ## 4. AWS move
 
-The public pages are now to be published as a static site (see the [static site plan](static-site-plan.md)), so the AWS move is not needed to make them public.
+The public pages are now to be published as a static site (see the [static site plan](0003-static-site.md)), so the AWS move is not needed to make them public.
 
 This plan does not cover deploying to AWS. These items are to be handled when hosting is planned:
 
