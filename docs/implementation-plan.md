@@ -2,14 +2,14 @@
 
 | | |
 |---|---|
-| Status | Approved, v1.0; phases 0 to 4 complete, phase 5 in review |
-| Date | 2026-11-27 |
+| Status | Approved, v1.1; phases 0 to 5 complete. Phase 6 is deferred to the [deployment plan](deployment-plan.md) |
+| Date | 2026-11-30 |
 | Based on | [requirements.md](requirements.md), approved v1.5 |
 
 ## 1. Approach
 
 - **Working slices:** each phase ends with something usable end to end, with tests.
-- **Native development first:** Python and Node.js run directly in WSL. Docker arrives in phase 6.
+- **Native development first:** Python and Node.js run directly in WSL. Docker is part of the deferred [deployment plan](deployment-plan.md).
 - **GitHub pull requests:** one branch and one pull request per phase, merged after review.
 
 ## 2. Technology
@@ -27,7 +27,7 @@
 | Front-end data and routing | TanStack Query, React Router |
 | Maps | Leaflet with react-leaflet and a marker clustering plugin; OpenStreetMap tiles, configurable |
 | Story rendering | react-markdown with raw HTML disabled |
-| Front-end tests | Vitest, Testing Library, Playwright |
+| Front-end tests | Vitest, Testing Library |
 | CI | GitHub Actions |
 
 Current stable versions are chosen in phase 0 and locked.
@@ -42,7 +42,6 @@ Browser ── https://localhost:8443 ──► FastAPI ──► SQLite
 ```
 
 - **Development:** the Vite dev server listens on `https://localhost:8443` and forwards `/api`, `/auth` and `/callback` to Uvicorn on port 8000. The browser sees one origin.
-- **Packaged:** one container in which FastAPI serves both the API and the built front end over HTTPS.
 - **Port:** 8443 matches the Adobe redirect address already registered. The existing Lightroom viewer uses the same port, so only one can run at a time.
 
 ### 3.1 Repository layout
@@ -61,9 +60,8 @@ backend/
 frontend/
   src/ (api, features, components, pages)
   tests/
-docker/
 docs/
-scripts/         certificate, backup and restore
+scripts/         set-up, run, check and certificate
 spikes/          throwaway investigations
 ```
 
@@ -187,16 +185,9 @@ A read-only view of the saved troll is included, so that a used album has somewh
 **Covers:** PUB-1 to PUB-6, GAL-1 to GAL-5, MAP-2, IMG-3 to IMG-6, GEO-4.
 **Done when:** acceptance criteria 3 to 6 pass, with public pages checked using phone browser emulation.
 
-### Phase 6: Packaging and hardening
+### Phase 6: Packaging and hardening (deferred)
 
-- Install Docker; build the image and Docker Compose set-up with a database volume.
-- Run migrations on start; log to standard output.
-- Backup and restore scripts, tested.
-- Accessibility, browser and performance checks; security review.
-- Complete documentation, including Google and Adobe set-up.
-- Walk through all acceptance criteria.
-
-**Done when:** every acceptance criterion passes from a clean checkout.
+Moved to the [deployment plan](deployment-plan.md). It is not scheduled. Until it is done, the application runs natively only, and acceptance criterion 7 (Docker Compose) is not met.
 
 ## 5. Testing
 
@@ -205,7 +196,6 @@ A read-only view of the saved troll is included, so that a used album has somewh
 | Unit | Prefill calculations, duplicate matching, publication rules, token expiry, metadata removal |
 | API | Every route signed in and signed out, with Adobe and Google faked |
 | Front end | Review screen, photo selection, error and placeholder states |
-| End to end | Add, publish, view signed out, unpublish; using a fake Lightroom service |
 | Manual | Real Google and Adobe accounts at the end of each relevant phase |
 
 Automated tests never contact Adobe or Google.
@@ -217,7 +207,6 @@ Automated tests never contact Adobe or Google.
 | Phase 0 | Create a GitHub repository and arrange push access from WSL; approve installing Node.js and uv |
 | Phase 1 | Create a Google OAuth client with redirect `https://localhost:8443/auth/google/callback`; set the owner email in `.env` |
 | Phase 2 | Copy the Adobe credential into this project's `.env` |
-| Phase 6 | Approve installing Docker |
 
 ## 7. Risks and open items
 
