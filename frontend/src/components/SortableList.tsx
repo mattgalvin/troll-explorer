@@ -21,7 +21,7 @@ interface Props<Item> {
   items: Item[]
   id: (item: Item) => string | number
   /** Names the item on its drag handle and to screen readers */
-  name: (item: Item) => string
+  name: (item: Item, index: number) => string
   onReorder: (items: Item[]) => void
   children: (item: Item, index: number) => ReactNode
 }
@@ -82,7 +82,7 @@ export function SortableList<Item>({ items, id, name, onReorder, children }: Pro
   // What screen readers hear, using names and places rather than identifiers
   const named = (key: string | number) => {
     const item = items[position(key)]
-    return item ? name(item) : 'The item'
+    return item ? name(item, position(key)) : 'The item'
   }
   const place = (key: string | number) => `position ${position(key) + 1} of ${items.length}`
 
@@ -110,7 +110,7 @@ export function SortableList<Item>({ items, id, name, onReorder, children }: Pro
       <SortableContext items={items.map(id)} strategy={verticalListSortingStrategy}>
         <Stack component="ol" p={0} m={0} gap="xs">
           {items.map((item, index) => (
-            <Row key={id(item)} id={id(item)} name={name(item)}>
+            <Row key={id(item)} id={id(item)} name={name(item, index)}>
               {children(item, index)}
             </Row>
           ))}

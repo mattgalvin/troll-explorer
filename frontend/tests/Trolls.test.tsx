@@ -1,6 +1,7 @@
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { screen, waitFor, within } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
 import type { TrollSummary } from '../src/api/trolls'
+import { move, placeSortableRows } from './drag'
 import { json, type Routes, show } from './render'
 
 const troll = (id: number, name: string, extra: Partial<TrollSummary> = {}): TrollSummary => ({
@@ -20,35 +21,10 @@ const trolls = [
   troll(3, 'Cleo', { visited: false, state: null }),
 ]
 
-const ROW = 80
-
-// jsdom has no layout, so each row is given a place for the keyboard to move between
-beforeEach(() => {
-  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-    const rows = [...document.querySelectorAll('ol > li')]
-    const index = rows.findIndex((row) => row === this || row.contains(this))
-    return new DOMRect(0, Math.max(index, 0) * ROW, 600, ROW - 10)
-  })
-  Element.prototype.scrollIntoView = () => {}
-})
-afterEach(() => vi.restoreAllMocks())
+placeSortableRows()
 
 const names = () =>
   screen.getAllByRole('listitem').map((row) => within(row).getByRole('link').textContent)
-
-const pause = () => act(() => new Promise((resolve) => setTimeout(resolve, 20)))
-
-/** Picks a troll up by its handle, moves it down one place and drops it. */
-async function moveDown(name: string) {
-  const handle = screen.getByRole('button', { name: `Move ${name}` })
-  handle.focus()
-  fireEvent.keyDown(handle, { code: 'Space' }) // pick up
-  await pause()
-  for (const code of ['ArrowDown', 'Space']) {
-    fireEvent.keyDown(document, { code })
-    await pause()
-  }
-}
 
 const open = (routes: Routes = {}) =>
   show('/trolls', { 'GET /api/trolls': () => json(trolls), ...routes })
@@ -79,7 +55,7 @@ describe('manage trolls', () => {
   it('saves a new order as soon as a troll is dropped', async () => {
     const fetch = open({ 'PUT /api/trolls/order': () => new Response(null, { status: 204 }) })
     await screen.findByRole('link', { name: 'Anna' })
-    await moveDown('Anna')
+    await move('Anna', 'ArrowDown')
     expect(await screen.findByText('Order saved')).toBeInTheDocument()
     expect(saves(fetch)).toEqual([{ troll_ids: [2, 1, 3] }])
     expect(names()).toEqual(['Bo', 'Anna', 'Cleo'])
@@ -88,7 +64,7 @@ describe('manage trolls', () => {
   it('returns to the saved order when saving fails', async () => {
     open({ 'PUT /api/trolls/order': () => json({ detail: 'Your trolls have changed.' }, 409) })
     await screen.findByRole('link', { name: 'Anna' })
-    await moveDown('Anna')
+    await move('Anna', 'ArrowDown')
     expect(await screen.findByText('The new order was not saved')).toBeInTheDocument()
     expect(screen.getByText('Your trolls have changed.')).toBeInTheDocument()
     await waitFor(() => expect(names()).toEqual(['Anna', 'Bo', 'Cleo']))
