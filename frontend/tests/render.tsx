@@ -23,6 +23,16 @@ export function Sources({ children }: { children: ReactNode }) {
   )
 }
 
+/** A screen on which only the phone viewer's query matches. */
+export function phoneScreen() {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: query.startsWith('(max-width: 47.99em)'),
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }))
+}
+
 /** Answers every media query one way. Without this, the screen counts as narrow. */
 export function wideScreen() {
   vi.stubGlobal('matchMedia', (query: string) => ({

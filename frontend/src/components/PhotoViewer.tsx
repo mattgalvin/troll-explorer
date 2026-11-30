@@ -1,7 +1,8 @@
 import { ActionIcon, Box, Group, Modal, Text } from '@mantine/core'
-import { useViewportSize } from '@mantine/hooks'
-import { type ReactNode, type TouchEvent, useEffect, useRef } from 'react'
+import { useMediaQuery, useViewportSize } from '@mantine/hooks'
+import { type CSSProperties, type ReactNode, type TouchEvent, useEffect, useRef } from 'react'
 import { LightroomImage } from './LightroomImage'
+import { useBackToClose } from './useBackToClose'
 import { usePhotoShape } from './usePhotoShape'
 
 export interface Viewed {
@@ -26,6 +27,15 @@ const BORDER = 6
 const ACTION_SPACE = 48
 const CAPTION_SPACE = 76 // two lines of caption and the space around them
 const SWIPE = 50
+// A narrow screen, or a short touch screen such as a phone turned sideways
+export const PHONE = '(max-width: 47.99em), (pointer: coarse) and (max-height: 47.99em)'
+
+// A photo that fills the screen sits on black, whatever the colour scheme
+const black = {
+  background: '#000',
+  color: '#fff',
+  '--mantine-color-default-hover': '#2e2e2e', // behind "Image unavailable"
+} as CSSProperties
 
 /** The position `step` photos on, going round from either end to the other. */
 const around = (index: number, step: number, count: number) => (index + step + count) % count
@@ -51,21 +61,33 @@ const arrow = (side: 'left' | 'right') =>
     [side]: 8,
   }) as const
 
-function Slide({ photos, index, onIndex, onClose, actions }: Props & { index: number }) {
+function Slide({
+  photos,
+  index,
+  onIndex,
+  onClose,
+  actions,
+  phone,
+}: Props & { index: number; phone: boolean }) {
   const photo = photos[index]
   const viewport = useViewportSize()
   const shape = usePhotoShape(photo.width, photo.height)
-  const { width, height } = fitPhoto(
-    shape.ratio,
-    viewport.width || window.innerWidth,
-    viewport.height || window.innerHeight,
-    actions ? ACTION_SPACE : 0,
-  )
+  const screenWidth = viewport.width || window.innerWidth
+  const screenHeight = viewport.height || window.innerHeight
+  // On a phone the photo has the whole screen; its caption takes a little of the height
+  const full = Math.min(screenWidth, screenHeight * shape.ratio)
+  const { width, height } = phone
+    ? { width: full, height: full / shape.ratio }
+    : fitPhoto(shape.ratio, screenWidth, screenHeight, actions ? ACTION_SPACE : 0)
   // Ask for the larger copy only when the screen can show the difference
   const pixels = Math.max(width, height) * (window.devicePixelRatio || 1)
   const go = (step: number) => onIndex(around(index, step, photos.length))
   const touch = useRef<number | null>(null)
 
+  // A second finger means something other than a swipe, such as an attempt to zoom
+  const touched = (event: TouchEvent) => {
+    touch.current = event.touches.length === 1 ? event.touches[0].clientX : null
+  }
   const swiped = (event: TouchEvent) => {
     if (touch.current === null) return
     const moved = event.changedTouches[0].clientX - touch.current
@@ -74,11 +96,18 @@ function Slide({ photos, index, onIndex, onClose, actions }: Props & { index: nu
   }
 
   return (
-    // Text below must wrap within the photo's width rather than widen the dialog
-    <Box w={width}>
+    // In a dialog, text below must wrap within the photo's width rather than widen it
+    <Box
+      w={phone ? '100%' : width}
+      h={phone ? '100dvh' : undefined}
+      display={phone ? 'flex' : undefined}
+      style={{ flexDirection: 'column' }}
+    >
       <Box
         pos="relative"
-        onTouchStart={(event) => (touch.current = event.touches[0].clientX)}
+        // The space left over by the caption, however long it is
+        style={phone ? { flex: 1, minHeight: 0 } : undefined}
+        onTouchStart={touched}
         onTouchEnd={swiped}
       >
         <LightroomImage
@@ -86,7 +115,7 @@ function Slide({ photos, index, onIndex, onClose, actions }: Props & { index: nu
           assetId={photo.assetId}
           size={pixels > 1280 ? '2048' : '1280'}
           alt={photo.label}
-          height={height}
+          height={phone ? '100%' : height}
           onShape={shape.onShape}
         />
         <ActionIcon
@@ -147,10 +176,15 @@ function Slide({ photos, index, onIndex, onClose, actions }: Props & { index: nu
   )
 }
 
-/** A lightbox that steps through photos with its arrows, the arrow keys or a swipe. */
+/**
+ * Steps through photos with its arrows, the arrow keys or a swipe. It fills a phone's
+ * screen, where Back also closes it, and is a dialog elsewhere.
+ */
 export function PhotoViewer(props: Props) {
   const { photos, index, onIndex, onClose } = props
   const open = index !== null && index < photos.length
+  const phone = useMediaQuery(PHONE, false, { getInitialValueInEffect: false })
+  useBackToClose(open && phone, onClose, photos[0]?.assetId ?? '')
 
   useEffect(() => {
     if (!open) return
@@ -163,12 +197,15 @@ export function PhotoViewer(props: Props) {
   }, [open, index, photos.length, onIndex])
 
   return (
-    <Modal.Root opened={open} onClose={onClose} size="auto" centered>
+    <Modal.Root opened={open} onClose={onClose} size="auto" centered fullScreen={phone}>
       {/* Greys out the page behind, in light and dark colour schemes */}
       <Modal.Overlay color="#495057" backgroundOpacity={0.55} />
-      <Modal.Content aria-label={open ? photos[index].label : undefined}>
-        <Modal.Body p={BORDER}>
-          {open && <Slide key={photos[index].assetId} {...props} index={index} />}
+      <Modal.Content
+        aria-label={open ? photos[index].label : undefined}
+        style={phone ? black : undefined}
+      >
+        <Modal.Body p={phone ? 0 : BORDER}>
+          {open && <Slide key={photos[index].assetId} {...props} index={index} phone={phone} />}
         </Modal.Body>
       </Modal.Content>
     </Modal.Root>
