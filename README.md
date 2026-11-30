@@ -67,24 +67,54 @@ Lightroom viewer.
 
 The gallery (`/`), visit pages and the public map (`/gallery/map`) need no sign-in and show only
 published visits. Publish a visit from its troll page, editing page or preview. While the
-application runs locally, nobody else on the internet can reach it.
+application runs locally, nobody else on the internet can reach these pages; the website is the
+[static site](#static-site) below.
 
 ## Static site
 
-Build the public pages as static files and look at them locally:
+The public pages are published to GitHub Pages as static files, at
+`https://<your GitHub name>.github.io/troll-explorer/`.
+
+Publishing a visit in the application only includes it in the next site publish. Edits and
+unpublishing also reach the website only then.
+
+### Preview
 
 ```bash
 scripts/build-site.sh --preview
 ```
 
-Then open <http://localhost:4173/troll-explorer/>. Publishing to GitHub Pages is not available
-yet.
+Then open <http://localhost:4173/troll-explorer/>. Nothing leaves your computer.
 
-The script writes the published visits and copies of their photos to `data/site/`, adds the
-pages, and checks the result for private values and photo metadata. Only photos not fetched
-before come from Lightroom. Add `--refresh-images` to fetch them all again after editing or
-deleting photos in Lightroom, or `--allow-empty` to build with nothing published. To serve the
-site under another path, set `SITE_BASE`, for example `SITE_BASE=/`.
+### Publish
+
+```bash
+scripts/publish.sh
+```
+
+This builds the site, lists the visits and photos that will change, and asks you to type `yes`.
+It then replaces the `gh-pages` branch with a single new commit and pushes it. Your checked-out
+branch and files are not touched. GitHub takes a few minutes to update the website, and browsers
+may show the earlier version for about 10 minutes.
+
+**Published content is hard to take back.** Anyone can copy the site, including where photos were
+taken, and GitHub may keep removed files retrievable for some time.
+
+The first time, check that **Settings → Pages** in the GitHub repository deploys from the
+`gh-pages` branch, folder `/ (root)`. The branch is generated: never edit or merge it.
+
+### Options
+
+Both scripts accept:
+
+- `--refresh-images`: fetch every photo from Lightroom again. Needed after editing or deleting
+  photos in Lightroom, because otherwise only photos not fetched before are fetched.
+- `--allow-empty`: build with nothing published.
+
+The site is built in `data/site/` and checked for private values and photo metadata. To serve it
+under another path, set `SITE_BASE`, for example `SITE_BASE=/`.
+
+To take the website down, delete the `gh-pages` branch on GitHub.
 
 ## Check
 

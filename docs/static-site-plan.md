@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Approved; phases 0 to 2 complete |
+| Status | Approved; phases 0 to 2 complete. Phase 3: first publish live on 2026-11-30; unpublish and republish still to be checked |
 | Date | 2026-11-30 |
 | Based on | [requirements.md](requirements.md), approved v1.6 |
 | Relates to | [deployment-plan.md](deployment-plan.md) |
@@ -122,8 +122,8 @@ A second build of the same React code, `npm run build:site`, with its own entry 
 
 ### 3.3 Publish script
 
-`scripts/publish.sh` runs these steps and stops at the first failure. Steps 1 to 3 are what
-`scripts/build-site.sh` already does.
+`scripts/publish.sh` runs these steps and stops at the first failure. Steps 1 to 3 are
+`scripts/build-site.sh`; steps 4 and 5 are `python -m app.export.publish`.
 
 1. Export data and images.
 2. Build the front end, add it to `data/site/` and add `.nojekyll`.
@@ -134,6 +134,11 @@ A second build of the same React code, `npm run build:site`, with its own entry 
    - total size below 1 GB, with a warning at 800 MB.
 4. Show a summary: visits and photos added, changed and removed, and total size.
 5. Ask for confirmation, then push.
+
+Before showing the summary, the publish step checks the output again and stops if it no longer
+matches what is published in the database. It checks the database once more after the answer.
+It does nothing if the site is unchanged, and refuses to replace a `gh-pages` branch it did not
+make, one that changed while it was waiting, or to publish a site built for the wrong base path.
 
 Previewing without pushing is `scripts/build-site.sh --preview`. The exporter's
 `--refresh-images` and `--allow-empty` are passed on to it; the second guards against pointing
@@ -147,8 +152,8 @@ never edit it by hand or merge it.
 
 ### 3.4 In the local application
 
-No change is needed at first. **Publish** on a visit now means "include in the next site
-publish", so update that wording and the README. Preview and the local public pages keep working.
+**Publish** on a visit now also means "include in the next site publish", and the wording says
+so. Preview and the local public pages keep working.
 
 ## 4. Phases
 
