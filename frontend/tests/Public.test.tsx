@@ -183,6 +183,19 @@ describe('publishing', () => {
     troll_name: 'Big Pete',
   }
 
+  const ownerPhoto = {
+    id: 'pub1',
+    asset_id: 'asset1',
+    is_cover: true,
+    captured_at: null,
+    caption: null,
+    available: true,
+    width: 600,
+    height: 400,
+    latitude: null,
+    longitude: null,
+  }
+
   it('previews a draft with the owner images, then publishes after confirmation', async () => {
     let state = 'draft'
     const fetch = show('/visits/v1/preview', {
@@ -223,6 +236,56 @@ describe('publishing', () => {
       expect(screen.queryByRole('link', { name: 'Public page' })).not.toBeInTheDocument(),
     )
     expect(fetch).toHaveBeenCalledWith('/api/visits/v1/unpublish', expect.anything())
+  })
+
+  /** The pages that offer publishing, each with the request it reads the state from. */
+  const pages = [
+    {
+      name: 'troll page',
+      path: '/trolls/7',
+      read: 'GET /api/trolls/7',
+      body: (state: string) => ({
+        id: 7,
+        name: 'Big Pete',
+        latitude: 55,
+        longitude: 12,
+        status: 'unknown',
+        visits: [{ ...visitPage, state, photos: [ownerPhoto] }],
+      }),
+    },
+    {
+      name: 'visit editing page',
+      path: '/visits/v1/edit',
+      read: 'GET /api/visits/v1',
+      body: (state: string) => ({ ...visitPage, state, photos: [ownerPhoto] }),
+    },
+    {
+      name: 'preview',
+      path: '/visits/v1/preview',
+      read: 'GET /api/visits/v1/preview',
+      body: (state: string) => ({ ...preview, state }),
+    },
+  ]
+
+  it.each(pages)('shows each change of state on the $name', async ({ path, read, body }) => {
+    let state = 'draft'
+    const change = (to: string) => () => {
+      state = to
+      return json({ ...visitPage, state, photos: [ownerPhoto] })
+    }
+    show(path, {
+      [read]: () => json(body(state)),
+      'POST /api/visits/v1/check-photos': () => json({ ...visitPage, photos: [ownerPhoto] }),
+      'POST /api/visits/v1/publish': change('published'),
+      'POST /api/visits/v1/unpublish': change('draft'),
+    })
+    // Twice over, as the first change must not leave the page unable to show the next
+    for (let round = 0; round < 2; round++) {
+      fireEvent.click(await screen.findByRole('button', { name: 'Publish' }))
+      fireEvent.click(await screen.findByRole('button', { name: 'Yes, publish' }))
+      fireEvent.click(await screen.findByRole('button', { name: 'Unpublish' }))
+    }
+    expect(await screen.findByRole('button', { name: 'Publish' })).toBeEnabled()
   })
 
   it('cannot publish a visit without photos', async () => {

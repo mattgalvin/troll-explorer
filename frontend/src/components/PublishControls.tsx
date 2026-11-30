@@ -46,6 +46,11 @@ export function PublishControls({ visitId, state, photoCount, showPreview = true
           </Button>
         )}
       </Group>
+      {published && (
+        <Text size="sm" c="dimmed">
+          Edits, and unpublishing, reach the website the next time you publish the site.
+        </Text>
+      )}
       {!published && photoCount === 0 && (
         <Text size="sm" c="dimmed">
           Add at least one photo to publish this visit.
@@ -60,8 +65,9 @@ export function PublishControls({ visitId, state, photoCount, showPreview = true
       >
         <Stack>
           <Text>
-            Anyone who can reach the site will see the story, the photos and where each photo was
-            taken. Later edits appear as soon as you save them.
+            The visit joins the public pages here now, and the website the next time you publish the
+            site. Anyone who can reach them will see the story, the photos and where each photo was
+            taken.
           </Text>
           <SaveFailure error={publish.error} title="Not published" />
           <Group>
