@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Approved; phases 0 to 2 complete. Phase 3: first publish live on 2026-11-30; unpublish and republish still to be checked |
+| Status | Approved; phases 0 to 3 complete (published 2026-11-30; the owner confirmed that removing a visit from the site works). Phase 4, live checks, remains |
 | Date | 2026-11-30 |
 | Based on | [requirements.md](requirements.md), approved v1.6 |
 | Relates to | [deployment-plan.md](deployment-plan.md) |
