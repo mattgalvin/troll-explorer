@@ -318,10 +318,6 @@ Likely targets, to be decided later: container hosting on ECS Fargate or App Run
 
 ## 11. Open questions
 
-### Decisions needed
-
-1. **Search engines:** Should the static site be indexed? Unless the site asks them not to, search engines may index it. Decide before the first publish.
-
 ### Still to verify
 
 1. How long does the Lightroom refresh token last? Recheck over the coming weeks. It still worked after 1.1 days (2026-11-27).
@@ -396,3 +392,4 @@ Script: `spikes/lightroom_probe`. Sample: 50 photos from the 3 albums in the "Th
 | 2026-11-30 | Rights | The owner is the photographer. Photos of trolls in public places are shared for non-commercial use only |
 | 2026-11-30 | Adobe terms | The owner decided they do not restrict publishing the owner's photos; not reviewed |
 | 2026-11-30 | Approval | Requirements v1.6 approved |
+| 2026-11-30 | Search engines | The static site may be indexed; the site does nothing to prevent it |
