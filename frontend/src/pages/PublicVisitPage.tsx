@@ -1,12 +1,13 @@
 import { Alert, Anchor, Button, Loader, Stack } from '@mantine/core'
 import { Link, useParams } from 'react-router'
 import { ApiError } from '../api/client'
-import { publicImageUrl, usePublicVisit } from '../api/public'
 import { ImageSource } from '../components/ImageSource'
 import { PublicVisitView } from '../components/PublicVisitView'
+import { usePublicSource, usePublicVisit } from '../public/source'
 
 export function PublicVisitPage() {
   const { visitId = '' } = useParams()
+  const source = usePublicSource()
   const query = usePublicVisit(visitId)
   const missing = query.error instanceof ApiError && query.error.status === 404
 
@@ -28,7 +29,7 @@ export function PublicVisitPage() {
           </Button>
         </Alert>
       ) : (
-        <ImageSource.Provider value={publicImageUrl}>
+        <ImageSource.Provider value={source.imageUrl}>
           <PublicVisitView key={query.data.id} visit={query.data} />
         </ImageSource.Provider>
       )}

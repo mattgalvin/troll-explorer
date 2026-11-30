@@ -4,7 +4,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { Point } from '../src/api/location'
 import { LocationMap } from '../src/components/LocationMap'
-import { json } from './render'
+import { json, Sources } from './render'
 
 function show(value: Point | null, onChange?: (point: Point) => void) {
   vi.stubGlobal('fetch', async () =>
@@ -12,9 +12,11 @@ function show(value: Point | null, onChange?: (point: Point) => void) {
   )
   render(
     <MantineProvider>
-      <QueryClientProvider client={new QueryClient()}>
-        <LocationMap label="Troll location" value={value} onChange={onChange} />
-      </QueryClientProvider>
+      <Sources>
+        <QueryClientProvider client={new QueryClient()}>
+          <LocationMap label="Troll location" value={value} onChange={onChange} />
+        </QueryClientProvider>
+      </Sources>
     </MantineProvider>,
   )
 }

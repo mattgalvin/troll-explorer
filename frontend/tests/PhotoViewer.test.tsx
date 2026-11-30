@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
 import { fitPhoto, PhotoViewer } from '../src/components/PhotoViewer'
+import { Sources } from './render'
 
 const photos = [
   { assetId: 'a1', label: 'First', width: 600, height: 400 },
@@ -19,7 +20,9 @@ function Viewer({ list = photos }) {
 const show = (list = photos) =>
   render(
     <MantineProvider>
-      <Viewer list={list} />
+      <Sources>
+        <Viewer list={list} />
+      </Sources>
     </MantineProvider>,
   )
 const button = (name: string) => screen.getByRole('button', { name })

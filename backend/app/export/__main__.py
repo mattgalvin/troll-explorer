@@ -6,16 +6,14 @@ import sys
 
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.config import REPO_ROOT, get_settings
+from app.config import get_settings
 from app.db import build_engine
 from app.export.errors import ExportError
+from app.export.paths import CACHE, OUTPUT
 from app.export.site import Report, export_site
 from app.lightroom.client import LightroomClient, build_http
 from app.lightroom.connection import Connections
 from app.lightroom.library import Library
-
-OUTPUT = REPO_ROOT / "data" / "site"
-CACHE = REPO_ROOT / "data" / "image-cache"
 
 
 async def run(refresh_images: bool, allow_empty: bool) -> Report:

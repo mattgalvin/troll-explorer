@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Approved; phases 0 and 1 complete |
+| Status | Approved; phases 0 to 2 complete |
 | Date | 2026-11-30 |
 | Based on | [requirements.md](requirements.md), approved v1.6 |
 | Relates to | [deployment-plan.md](deployment-plan.md) |
@@ -108,17 +108,25 @@ A second build of the same React code, `npm run build:site`, with its own entry 
   ignoring case).
 - **Base path:** a project site lives under `/troll-explorer/`, so assets, data, images and the
   router all use a configurable base.
-- **Addresses:** clean URLs (PUB-3). The exporter writes a copy of `index.html` for each route
+- **Addresses:** clean URLs (PUB-3). `python -m app.export.pages` adds the build to the
+  exported content and writes a copy of `index.html` for each route
   (`gallery/map/index.html`, `gallery/<id>/index.html`) and a `404.html` for anything else. This
   also leaves a place for link previews (GAL-4) later.
 - **Layout:** a public header and the artist credit (GAL-5), shared with the local app.
+- **Building and previewing:** `scripts/build-site.sh` runs the export, the front-end build and
+  the assembly. With `--preview` it then serves the site at
+  `http://localhost:4173/troll-explorer/`, answering unknown addresses with `404.html` as GitHub
+  Pages does. `SITE_BASE` changes the base path.
+- **Checks on the pages:** every route has its page, the page loads only files under the base
+  path, and no script refers to the local application's addresses.
 
 ### 3.3 Publish script
 
-`scripts/publish.sh` runs these steps and stops at the first failure.
+`scripts/publish.sh` runs these steps and stops at the first failure. Steps 1 to 3 are what
+`scripts/build-site.sh` already does.
 
 1. Export data and images.
-2. Build the front end into the same folder, `data/site/`, and add `.nojekyll`.
+2. Build the front end, add it to `data/site/` and add `.nojekyll`.
 3. **Check the output:**
    - only expected file types and paths;
    - no Lightroom asset, album or catalog IDs, owner email or Google ID in any file;
@@ -127,7 +135,7 @@ A second build of the same React code, `npm run build:site`, with its own entry 
 4. Show a summary: visits and photos added, changed and removed, and total size.
 5. Ask for confirmation, then push.
 
-Options: `--preview` serves the built site locally and pushes nothing. The exporter's
+Previewing without pushing is `scripts/build-site.sh --preview`. The exporter's
 `--refresh-images` and `--allow-empty` are passed on to it; the second guards against pointing
 at the wrong database.
 
@@ -144,8 +152,7 @@ publish", so update that wording and the README. Preview and the local public pa
 
 ## 4. Phases
 
-One branch and pull request each, as before. In phase 2, the output checks must also accept the
-built front-end files.
+One branch and pull request each, as before.
 
 | Phase | Work | Done when |
 |---|---|---|

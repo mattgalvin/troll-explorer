@@ -4,7 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { TrollMap } from '../src/components/TrollMap'
-import { json } from './render'
+import { json, Sources } from './render'
 
 const troll = (
   id: number,
@@ -30,11 +30,13 @@ function show(trolls: ReturnType<typeof troll>[]) {
   )
   render(
     <MantineProvider>
-      <QueryClientProvider client={new QueryClient()}>
-        <MemoryRouter>
-          <TrollMap label="Map" trolls={trolls} />
-        </MemoryRouter>
-      </QueryClientProvider>
+      <Sources>
+        <QueryClientProvider client={new QueryClient()}>
+          <MemoryRouter>
+            <TrollMap label="Map" trolls={trolls} />
+          </MemoryRouter>
+        </QueryClientProvider>
+      </Sources>
     </MantineProvider>,
   )
 }

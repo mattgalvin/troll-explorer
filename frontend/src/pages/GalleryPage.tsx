@@ -9,21 +9,15 @@ import {
   Text,
   Title,
 } from '@mantine/core'
+import type { ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { publicImageUrl, useGallery } from '../api/public'
 import { ImageSource } from '../components/ImageSource'
 import { PhotoRows, PhotoTile } from '../components/PhotoRows'
-
-const signInProblems: Record<string, string> = {
-  not_allowed: 'That Google account is not allowed to sign in here.',
-  cancelled: 'Sign-in was cancelled.',
-  expired: 'The sign-in took too long or was already used. Try again.',
-  failed: 'Google sign-in failed. Try again.',
-  not_configured: 'Google sign-in is not set up yet. See the README.',
-}
+import { useGallery, usePublicSource } from '../public/source'
 
 /** The front page: published visits, newest first. */
-export function GalleryPage() {
+export function GalleryPage({ notice }: { notice?: ReactNode }) {
+  const source = usePublicSource()
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
   const filters = Object.fromEntries(
@@ -33,8 +27,6 @@ export function GalleryPage() {
     }),
   )
   const query = useGallery(filters)
-  const code = params.get('error') ?? ''
-  const problem = Object.hasOwn(signInProblems, code) ? signInProblems[code] : null
   const filtered = Boolean(filters.country || filters.troll)
 
   const set = (key: string, value: string) => {
@@ -48,11 +40,7 @@ export function GalleryPage() {
 
   return (
     <Stack>
-      {problem && (
-        <Alert color="red" title="Not signed in">
-          {problem}
-        </Alert>
-      )}
+      {notice}
       <Title order={1}>Troll visits</Title>
       {query.isPending ? (
         <Loader aria-label="Loading the gallery" />
@@ -89,7 +77,7 @@ export function GalleryPage() {
           {query.data.visits.length === 0 && (
             <Text>{filtered ? 'No visits match these filters.' : 'No visits published yet.'}</Text>
           )}
-          <ImageSource.Provider value={publicImageUrl}>
+          <ImageSource.Provider value={source.imageUrl}>
             <PhotoRows>
               {query.data.visits.map((visit) => (
                 <PhotoTile
