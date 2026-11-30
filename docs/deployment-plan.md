@@ -78,6 +78,8 @@ Can be done before 3.1 for native runs only.
 
 ## 4. AWS move
 
+The public pages are now to be published as a static site (see the [static site plan](static-site-plan.md)), so the AWS move is not needed to make them public.
+
 This plan does not cover deploying to AWS. These items are to be handled when hosting is planned:
 
 - The rate limiter identifies visitors by client address. Behind a proxy or load balancer, all visitors would appear as one.
