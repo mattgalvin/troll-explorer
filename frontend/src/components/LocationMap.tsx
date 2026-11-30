@@ -12,7 +12,7 @@ import {
   useMapEvents,
 } from 'react-leaflet'
 import type { Point } from '../api/location'
-import { useMapSettings } from '../api/trolls'
+import { useMapSettings } from '../public/source'
 
 interface Props {
   value: Point | null

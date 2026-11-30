@@ -27,7 +27,7 @@ from app.main import create_app
 OWNER = "owner@example.com"
 ORIGIN = "https://localhost:8443"
 
-pytest_plugins = ["tests.lightroom_fakes"]
+pytest_plugins = ["tests.lightroom_fakes", "tests.export_fakes"]
 
 
 def migrate(database_url: str, revision: str = "head") -> None:

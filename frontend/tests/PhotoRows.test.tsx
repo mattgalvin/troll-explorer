@@ -2,15 +2,18 @@ import { MantineProvider } from '@mantine/core'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { PhotoRows, PhotoTile } from '../src/components/PhotoRows'
+import { Sources } from './render'
 
 function show() {
   render(
     <MantineProvider>
-      <PhotoRows>
-        <PhotoTile assetId="w" size="640" alt="wide" width={600} height={400} />
-        <PhotoTile assetId="t" size="640" alt="tall" width={400} height={600} />
-        <PhotoTile assetId="u" size="640" alt="unknown" />
-      </PhotoRows>
+      <Sources>
+        <PhotoRows>
+          <PhotoTile assetId="w" size="640" alt="wide" width={600} height={400} />
+          <PhotoTile assetId="t" size="640" alt="tall" width={400} height={600} />
+          <PhotoTile assetId="u" size="640" alt="unknown" />
+        </PhotoRows>
+      </Sources>
     </MantineProvider>,
   )
 }

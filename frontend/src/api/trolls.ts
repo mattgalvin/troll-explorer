@@ -98,19 +98,6 @@ export interface Troll {
   visits: Visit[]
 }
 
-export interface MapSettings {
-  map_tile_url: string
-  map_attribution: string
-}
-
-export function useMapSettings() {
-  return useQuery({
-    queryKey: ['config'],
-    queryFn: () => api<MapSettings>('/api/config'),
-    staleTime: Infinity,
-  })
-}
-
 /** Album ID to troll ID for albums that already have a troll. */
 export function useUsedAlbums() {
   return useQuery({

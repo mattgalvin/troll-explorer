@@ -6,7 +6,8 @@ import { MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents } from 're
 import { Link } from 'react-router'
 import Supercluster from 'supercluster'
 import { directionsUrl } from '../api/describe'
-import { type Cover, useMapSettings } from '../api/trolls'
+import type { Cover } from '../api/trolls'
+import { useMapSettings } from '../public/source'
 import { LightroomImage } from './LightroomImage'
 import { usePhotoShape } from './usePhotoShape'
 

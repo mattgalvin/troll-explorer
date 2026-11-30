@@ -3,11 +3,25 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { vi } from 'vitest'
+import type { ReactNode } from 'react'
+import { imageUrl } from '../src/api/lightroom'
+import { serverSource } from '../src/api/public'
 import { createQueryClient } from '../src/api/queryClient'
 import { AppRoutes } from '../src/App'
+import { ImageSource } from '../src/components/ImageSource'
+import { PublicSourceContext } from '../src/public/source'
 
 export const owner = { email: 'owner@example.com', display_name: null, csrf_token: 'token-1' }
 export const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
+
+/** What the application provides around its pages, for components tested on their own. */
+export function Sources({ children }: { children: ReactNode }) {
+  return (
+    <PublicSourceContext.Provider value={serverSource}>
+      <ImageSource.Provider value={imageUrl}>{children}</ImageSource.Provider>
+    </PublicSourceContext.Provider>
+  )
+}
 
 export type Routes = Record<string, () => Response>
 
