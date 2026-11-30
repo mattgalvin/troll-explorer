@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { MapTroll } from '../src/components/TrollMap'
-import { emptyGallery, json, type Routes, show } from './render'
+import { emptyGallery, json, type Routes, show, wideScreen } from './render'
 
 // The maps have their own tests
 vi.mock('../src/components/LocationMap', () => ({
@@ -113,12 +113,13 @@ describe('gallery', () => {
 
 describe('public visit', () => {
   it('shows the visit, its photo locations and a viewer', async () => {
+    wideScreen()
     const fetch = show('/gallery/v1', {
       ...signedOut,
       'GET /api/public/visits/v1': () => json(visit),
     })
     expect(await screen.findByRole('heading', { name: 'Big Pete' })).toBeInTheDocument()
-    expect(screen.getByText('Visited 2026-05-01')).toBeInTheDocument()
+    expect(screen.getByText('Last visited 2026-05-01')).toBeInTheDocument()
     expect(screen.getByText('walked').tagName).toBe('STRONG')
     expect(document.querySelector('b')).toBeNull()
     expect(screen.queryByRole('link', { name: 'Official page' })).not.toBeInTheDocument()
@@ -130,11 +131,30 @@ describe('public visit', () => {
   })
 
   it('keeps the text and map when images fail', async () => {
+    wideScreen()
     show('/gallery/v1', { ...signedOut, 'GET /api/public/visits/v1': () => json(visit) })
     fireEvent.error(await screen.findByAltText('Photo 1 of Big Pete'))
     expect(screen.getByText('Image unavailable')).toBeInTheDocument()
     expect(screen.getByText('A big troll')).toBeInTheDocument()
     expect(screen.getByTestId('dots')).toBeInTheDocument()
+  })
+
+  it('keeps the troll in closed sections on a narrow screen', async () => {
+    show('/gallery/v1', { ...signedOut, 'GET /api/public/visits/v1': () => json(visit) })
+    const overview = await screen.findByRole('button', { name: 'Overview' })
+    const location = screen.getByRole('button', { name: 'Location' })
+    expect(screen.getByRole('heading', { name: 'Big Pete' })).toBeInTheDocument()
+    expect(screen.queryByText('A big troll')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('dots')).not.toBeInTheDocument()
+    fireEvent.click(overview)
+    expect(screen.getByText('A big troll')).toBeInTheDocument()
+    expect(screen.getByText('Last visited 2026-05-01')).toBeInTheDocument()
+    fireEvent.click(location) // each opens on its own
+    expect(screen.getByTestId('dots')).toBeInTheDocument()
+    expect(screen.getByText('A big troll')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Directions' })).toBeInTheDocument()
+    fireEvent.click(overview)
+    expect(screen.queryByText('A big troll')).not.toBeInTheDocument()
   })
 
   it('explains a visit that is not published', async () => {

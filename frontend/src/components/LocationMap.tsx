@@ -21,7 +21,11 @@ interface Props {
   label: string
   /** Where photos were taken, shown as dots; the map starts zoomed to include them */
   photos?: (Point & { label: string })[]
+  /** In pixels, or "fill" to take the height left in a column */
+  height?: number | 'fill'
 }
+
+const LEAST_FILL = 300
 
 // Leaflet's default marker images do not survive bundling, so the pin is drawn here
 const pin = divIcon({
@@ -53,18 +57,35 @@ function Behaviour({ value, onChange }: Pick<Props, 'value' | 'onChange'>) {
   return null
 }
 
-export function LocationMap({ value, onChange, label, photos = [] }: Props) {
+/** Leaflet notices the window changing size, but not the space it has been given. */
+function FollowSize() {
+  const map = useMap()
+  useEffect(() => {
+    const observer = new ResizeObserver(() => map.invalidateSize())
+    observer.observe(map.getContainer())
+    return () => observer.disconnect()
+  }, [map])
+  return null
+}
+
+export function LocationMap({ value, onChange, label, photos = [], height = 360 }: Props) {
   const settings = useMapSettings()
+  const fill = height === 'fill'
+  const space = fill ? { flex: 1, minHeight: LEAST_FILL } : { height }
   if (!settings.data) {
     return (
-      <Center h={360}>
+      <Center style={space}>
         <Loader aria-label="Loading the map" />
       </Center>
     )
   }
   return (
     // "isolation" keeps Leaflet's layers below menus and dialogs
-    <Box h={360} style={{ isolation: 'isolate' }} role="group" aria-label={label}>
+    <Box
+      style={{ ...space, position: 'relative', isolation: 'isolate' }}
+      role="group"
+      aria-label={label}
+    >
       <MapContainer
         {...(value && photos.length > 0
           ? {
@@ -77,11 +98,13 @@ export function LocationMap({ value, onChange, label, photos = [] }: Props) {
               center: (value ? [value.latitude, value.longitude] : [30, 0]) as [number, number],
               zoom: value ? 15 : 2,
             })}
-        style={{ height: '100%' }}
+        // Placed over its space when filling, which has no fixed height to take a share of
+        style={fill ? { position: 'absolute', inset: 0 } : { height: '100%' }}
         scrollWheelZoom={false}
       >
         <TileLayer url={settings.data.map_tile_url} attribution={settings.data.map_attribution} />
         <Behaviour value={value} onChange={onChange} />
+        <FollowSize />
         {photos.map((photo) => (
           <CircleMarker
             key={photo.label}
