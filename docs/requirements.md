@@ -2,15 +2,15 @@
 
 | | |
 |---|---|
-| Status | Approved, v1.5 |
-| Date | 2026-11-27 |
-| Next step | Write the implementation plan |
+| Status | Approved, v1.6 |
+| Date | 2026-11-30 |
+| Next step | Build the exporter ([static site plan](static-site-plan.md), phase 1) |
 
 Priorities: **Must** (required for the first release), **Should** (expected, can slip), **Could** (optional).
 
 ## 1. Purpose
 
-Troll Explorer is a web application for documenting visits to [Thomas Dambo's trolls](https://www.thomasdambo.com/). The owner records each visit with photos selected from their Adobe Lightroom account, an optional story, and can publish it to a public gallery that anyone can browse without signing in.
+Troll Explorer is a web application for documenting visits to [Thomas Dambo's trolls](https://www.thomasdambo.com/). The owner records each visit with photos selected from their Adobe Lightroom account, an optional story, and can publish it to a public gallery that anyone can browse without signing in. The application runs locally, and the public pages are published to the internet as a static site.
 
 ## 2. Scope
 
@@ -22,6 +22,7 @@ Troll Explorer is a web application for documenting visits to [Thomas Dambo's tr
 - Connecting an Adobe Lightroom account and selecting visit photos from it
 - Publishing and unpublishing visits
 - Public gallery and public map
+- Publishing the public pages as a static site on GitHub Pages
 - Owner map of visited and unvisited trolls
 - A responsive web interface: public pages for phones and desktop, owner workflows for desktop
 - Local development and single-machine operation, packaged to run in containers
@@ -40,7 +41,7 @@ Troll Explorer is a web application for documenting visits to [Thomas Dambo's tr
 - Comments, likes or other visitor interaction
 - Native mobile apps
 - Automated import or scraping of troll data from third-party sites
-- Internet hosting of any kind, including AWS (the design must prepare for AWS, see section 8)
+- Hosting the application on the internet, including AWS. Only the static public site is hosted (section 4.9)
 
 ## 3. Users
 
@@ -49,7 +50,7 @@ Troll Explorer is a web application for documenting visits to [Thomas Dambo's tr
 | Owner | The one authorised Google account | Everything: manage trolls and visits, publish and unpublish |
 | Public visitor | Anyone, not signed in | Browse published visits and the public map |
 
-The first release runs locally only. The public gallery and its access rules are built and tested locally, and it becomes reachable from the internet with the AWS migration.
+The application runs locally only and is not reachable from the internet. Public visitors on the internet use the static site (section 4.9), which holds published content only.
 
 ## 4. Functional requirements
 
@@ -124,7 +125,7 @@ Photos are managed in Adobe Lightroom. The application does not accept uploads a
 | LR-2 | Must | Adobe tokens are kept on the server, encrypted at rest, survive restarts and are refreshed automatically (access tokens last one hour). They are never sent to the browser. |
 | LR-3 | Must | When Adobe authorisation has lapsed, tell the owner and offer to reconnect. Visit data is not lost. |
 | LR-4 | Must | Browse Lightroom folders and albums with paging, and select several photos from the visit's album. |
-| LR-6 | Must | A visit stores a reference to each selected Lightroom asset. Original files are never stored by the application. |
+| LR-6 | Must | A visit stores a reference to each selected Lightroom asset. Original files are never stored by the application. Display-size copies are stored only for the static site (IMG-7). |
 | LR-7 | Must | Add captions, reorder photos, choose a cover photo and remove photos from a visit. These are stored in the application. |
 | LR-8 | Must | Handle Adobe rate limits, errors and missing renditions with retries and a clear message. |
 | LR-9 | Must | Report photos that have been deleted or are no longer accessible in Lightroom. |
@@ -137,22 +138,24 @@ Photos are managed in Adobe Lightroom. The application does not accept uploads a
 
 #### Image delivery: live reference
 
-Decision: every image, public or private, is fetched from Lightroom when viewed. The application stores references, not image copies. Storing published copies, and copying on selection, were considered and not chosen.
+Decision: the application stores references, and fetches each image from Lightroom when it is viewed there. The static site is the exception: it holds copies of the published photos. This replaces the v1.5 decision against storing published copies. Copying on selection remains not chosen.
 
 | ID | Priority | Requirement |
 |---|---|---|
-| IMG-1 | Must | Images are served through the back end, which calls Lightroom using the owner's stored authorisation. Browsers never receive Adobe tokens or Lightroom addresses. |
-| IMG-2 | Must | The application does not save image files to disk, the database or object storage. |
-| IMG-3 | Must | Signed-out visitors can fetch only images that belong to a published visit, addressed by application identifiers. Only approved display sizes can be requested: thumbnail (320 px), 640, 1280 and 2048 px on the long edge. |
-| IMG-4 | Must | When an image cannot be fetched (Adobe unavailable, rate limit, lapsed authorisation or deleted asset), the page still shows the visit's text and map, with a placeholder for the image. |
-| IMG-5 | Must | Limit concurrent and per-visitor image requests so that public traffic cannot exhaust Adobe limits. |
-| IMG-6 | Should | Allow browsers to cache images briefly to reduce Adobe calls (up to 10 minutes). A browser may show a cached image for that long after unpublishing. |
+| IMG-1 | Must | In the application, images are served through the back end, which calls Lightroom using the owner's stored authorisation. Neither the application's pages nor the static site give browsers Adobe tokens or Lightroom addresses. |
+| IMG-2 | Must | The application does not save image files to disk, the database or object storage, except as IMG-7 allows. |
+| IMG-3 | Must | In the application, signed-out requests can fetch only images that belong to a published visit, addressed by application identifiers. Only approved display sizes can be requested: thumbnail (320 px), 640, 1280 and 2048 px on the long edge. |
+| IMG-4 | Must | When an image cannot be loaded (in the application: Adobe unavailable, rate limit, lapsed authorisation or deleted asset), the page still shows the visit's text and map, with a placeholder for the image. |
+| IMG-5 | Must | The application limits concurrent and per-visitor image requests so that public traffic cannot exhaust Adobe limits. |
+| IMG-6 | Should | Allow browsers to cache the application's images briefly to reduce Adobe calls (up to 10 minutes). A browser may show a cached image for that long after unpublishing. |
+| IMG-7 | Must | Publishing the static site may store copies of published photos on the owner's machine, outside source control, and in the site. The copies are 640 and 2048 px on the long edge, and the site's pages use them in place of the other sizes. |
 
 Consequences accepted with this decision:
 
-- The public gallery's images depend on Adobe's availability and on a valid Lightroom authorisation, even when the owner is not using the application.
-- Lightroom edits and deletions take effect publicly without any action in Troll Explorer, subject to caching.
-- Pages may load more slowly than with stored copies.
+- The application's images depend on Adobe's availability and on a valid Lightroom authorisation. The static site's images do not.
+- Lightroom edits and deletions show in the application, subject to caching. They reach the static site only when the owner has images fetched again (SITE-7).
+- The application's pages may load more slowly than with stored copies.
+- Copies of published photos can be taken by anyone, and cannot reliably be withdrawn.
 
 ### 4.5 Photo date and location
 
@@ -164,19 +167,19 @@ Decision: photo location data is used to help fill in visits and is shown public
 | GEO-2 | Must | Prefill the visit date from the album (ADD-4). The owner can override it. |
 | GEO-3 | Must | Prefill the troll location from the album (ADD-5). Nothing is applied until the owner saves. |
 | GEO-4 | Must | Show the location of published photos publicly, taken from Lightroom asset metadata. |
-| GEO-5 | Must | Publicly served images contain no embedded metadata such as device identifiers or GPS. Lightroom renditions met this in testing; keep an automated check. |
+| GEO-5 | Must | Publicly served images contain no embedded metadata such as device identifiers or GPS. Lightroom renditions met this in testing; keep an automated check, and check every image before the site is published. |
 | GEO-7 | Must | Everything works with photos that have no location data. Manual entry is always available. |
 
 ### 4.6 Publishing
 
 | ID | Priority | Requirement |
 |---|---|---|
-| PUB-1 | Must | Publish or unpublish any visit at any time. Unpublishing stops the application serving the page and its images (see IMG-6 on browser caching). |
+| PUB-1 | Must | Publish or unpublish any visit at any time. In the application this takes effect at once (see IMG-6 on browser caching). On the static site it takes effect at the next site publish, plus caching of about 10 minutes. |
 | PUB-2 | Must | Preview a visit as the public will see it before publishing. |
-| PUB-3 | Must | Each published visit has a stable public URL. |
-| PUB-4 | Must | Edits to a published visit appear publicly when saved (no separate re-publish step). |
+| PUB-3 | Must | Each published visit has a stable public URL on the static site. |
+| PUB-4 | Must | Edits to a published visit appear in the application's public pages when saved, and on the static site at the next site publish. The visit itself needs no re-publishing. |
 | PUB-6 | Should | Publishing requires at least one selected photo. |
-| PUB-5 | Must | Drafts, original images, Adobe tokens, Lightroom identifiers and account details are never exposed through public pages or APIs. Public requests can reach only photos in published visits. |
+| PUB-5 | Must | Drafts, original images, Adobe tokens, Lightroom identifiers and account details are never exposed through public pages, APIs or the static site. Only photos in published visits are public. |
 
 ### 4.7 Public gallery
 
@@ -185,7 +188,7 @@ Decision: photo location data is used to help fill in visits and is shown public
 | GAL-1 | Must | Browse published visits without signing in, newest visit first, showing cover photo, troll name, location and date. |
 | GAL-2 | Must | A visit page shows the photos, story, troll details and locations. |
 | GAL-3 | Should | Filter by country or troll, and page through large result sets. |
-| GAL-4 | Could | Shared links show a title, description and image preview in messaging and social apps. This needs server-rendered page metadata and can only be fully tested once the site is on the internet. |
+| GAL-4 | Could | Shared links show a title, description and image preview in messaging and social apps. This needs metadata written into each page of the static site. Not part of the first version of the site. |
 | GAL-5 | Must | Credit Thomas Dambo as the artist, link to the official site, and state that Troll Explorer is an unofficial personal project. |
 
 ### 4.8 Maps
@@ -200,6 +203,22 @@ Decision: photo location data is used to help fill in visits and is shown public
 | MAP-6 | Must | A troll's map popup, on the owner and public maps, shows its visit's cover photo when there is one. |
 
 In the first release every troll is created with a visit, so a troll is unvisited only after its visit is deleted.
+
+### 4.9 Static site
+
+The public pages are published as static files, served by GitHub Pages from a `gh-pages` branch of this repository. The design is in the [static site plan](static-site-plan.md).
+
+| ID | Priority | Requirement |
+|---|---|---|
+| SITE-1 | Must | The site contains the gallery, visit pages and public map, with the same filters, paging, photo viewer and credit as the application's public pages. It needs no server, database, sign-in or Adobe connection, and includes no owner pages. |
+| SITE-2 | Must | The owner builds and publishes the site with one command on their machine. |
+| SITE-3 | Must | The site's content comes only from published visits, and it is built from empty each time, so unpublished and deleted content does not remain. |
+| SITE-4 | Must | Before publishing, check that the output holds only expected files, no private data (PUB-5), no image metadata (GEO-5) and no more than 1 GB. Any failure, including an image that cannot be fetched, publishes nothing. |
+| SITE-5 | Must | Show what will change and ask for confirmation before publishing. The site can be previewed locally without publishing. |
+| SITE-6 | Must | Each publish replaces the `gh-pages` branch with a single commit, without changing the owner's working files or current branch. |
+| SITE-7 | Must | The owner can have all images fetched from Lightroom again, to pick up edits and deletions. Otherwise only images not fetched before are fetched. |
+| SITE-8 | Must | The site is not used commercially: no advertising, sales or paid access. |
+| SITE-9 | Should | Publishing a site with no visits needs an explicit extra option. |
 
 ## 5. Data model (conceptual)
 
@@ -236,13 +255,14 @@ All entities record creation and update times.
 - Every private API operation checks authorisation on the server.
 - Input validation, safe rendering of user text, and validation of Lightroom identifiers and links.
 - Public identifiers are not sequential.
-- Rate limiting on sign-in and public endpoints.
+- Rate limiting on the application's sign-in and public endpoints.
 
 ### 7.2 Performance
 
 - Public page text and layout are usable within 2.5 seconds on a typical 4G connection; image load time also depends on Adobe.
 - Images are served at a size suited to the screen and loaded as needed.
-- Capacity: at least 500 trolls, 1,000 visits and 20,000 photos.
+- Capacity of the application: at least 500 trolls, 1,000 visits and 20,000 photos.
+- The static site is limited by GitHub Pages to 1 GB, about 900 photos at the sizes measured on 2026-11-30. It does not meet the capacity above. If it is outgrown, change the image sizes or find another way to publish.
 
 ### 7.3 Usability and accessibility
 
@@ -262,7 +282,7 @@ All entities record creation and update times.
 
 ## 8. AWS readiness
 
-Migration is a later phase. The first release must:
+Migration is not planned, and is not needed to publish the site. The application should stay ready for it:
 
 - Keep application containers stateless apart from the configured database.
 - Take all environment-specific settings from configuration.
@@ -276,34 +296,49 @@ Likely targets, to be decided later: container hosting on ECS Fargate or App Run
 | Risk | Mitigation |
 |---|---|
 | No official troll data feed was found, and automated fetches of the official site and troll map were refused (2026-11-26). | The owner enters troll data. No scraping. |
-| The artwork, official photos and official descriptions belong to others. | Use only the owner's own photos and text, credit the artist (GAL-5), and check the artist's terms before making the gallery public. |
-| Public photo locations can reveal places other than trolls. Per-photo hiding was declined. | The owner selects only suitable photos. |
-| Adobe states the API is for entitled partner applications, and its 2023 developer terms allow Adobe to require approval before an application is distributed. | Confirm what the owner's existing Adobe credential permits, including public display. |
-| Adobe authorisation may lapse, which stops all images, including public ones. A refresh token is issued, but how long it lasts is not yet known. | LR-3, IMG-4, and periodic rechecks with the test script. |
+| The artwork, official photos and official descriptions belong to others. | Use only the owner's own photos and text, and credit the artist (GAL-5). The owner's position is that the trolls are in public places, so photos of them may be shared for non-commercial use (SITE-8). This has not been legally reviewed. |
+| Public photo locations can reveal places other than trolls. Per-photo hiding was declined. Published copies cannot reliably be withdrawn. | The owner selects only suitable photos and can preview the site before publishing. |
+| Adobe states the API is for entitled partner applications, and its 2023 developer terms allow Adobe to require approval before an application is distributed. | The owner's position is that this does not restrict publishing their own photos. Adobe's terms have not been reviewed. |
+| Adobe authorisation may lapse, which stops the application's images and site publishing. A refresh token is issued, but how long it lasts is not yet known. | LR-3, IMG-4, and periodic rechecks with the test script. The published site is unaffected. |
 | Photos must be synced to Lightroom's cloud before they can be selected. | Document this; a visit can be saved without photos. |
 | Google sign-in needs a Google Cloud OAuth client and registered redirect addresses. | Include set-up in the project documentation. |
 | Trolls may move, be damaged or be removed. | Troll status field (TRL-3). |
+| The site may outgrow GitHub Pages. | Size check on every publish (SITE-4). The output works on any static host. |
 
 ## 10. Acceptance criteria for the first release
 
 1. The owner can sign in with Google; any other Google account is refused.
 2. The owner can connect Lightroom and, in a desktop browser, add a new troll by picking an album, check the prefilled name, date and location, select photos and save a draft visit.
 3. A draft visit and its images cannot be reached without signing in.
-4. A published visit appears in the gallery and on the public map for a signed-out visitor, and these pages are usable at phone width.
-5. Unpublishing removes it from both, and the application no longer serves its page or images.
-6. With Lightroom unavailable, public pages still show text and maps with image placeholders.
-7. The application starts from a clean checkout with Docker Compose by following the documentation, and data and the Lightroom connection survive a restart.
+4. After a site publish, a published visit appears in the gallery and on the public map of the static site, and these pages are usable at phone width.
+5. Unpublishing removes it from both in the application at once, and from the static site, with its images, at the next site publish.
+6. With Lightroom unavailable, the application's public pages still show text and maps with image placeholders, and the published static site is unaffected.
+7. The application starts from a clean checkout with Docker Compose by following the documentation, and data and the Lightroom connection survive a restart. *(Deferred; see the [deployment plan](deployment-plan.md).)*
+8. No draft content, Lightroom identifier, account detail or image metadata is present on the static site.
 
 ## 11. Open questions
 
 ### Decisions needed
 
-1. **Search engines:** Should the public gallery be indexed? Can wait until the AWS migration.
+1. **Search engines:** Should the static site be indexed? Unless the site asks them not to, search engines may index it. Decide before the first publish.
 
 ### Still to verify
 
 1. How long does the Lightroom refresh token last? Recheck over the coming weeks. It still worked after 1.1 days (2026-11-27).
-2. Do Adobe's current terms allow showing a user's Lightroom images to signed-out visitors?
+
+Adobe's terms on showing a user's Lightroom images to signed-out visitors have not been reviewed. The owner has decided this does not block publishing (section 9).
+
+### Static site image sizes (2026-11-30)
+
+All 46 published photos, fetched at each size with metadata removed.
+
+| Size | Mean | Largest | All 46 |
+|---|---|---|---|
+| 640 | 85 kB | 112 kB | 3.9 MB |
+| 1280 (not used on the site) | 306 kB | 382 kB | 14.1 MB |
+| 2048 | 994 kB | 1,279 kB | 45.7 MB |
+
+A photo takes about 1.1 MB on the site, so 1 GB holds about 900 photos.
 
 ### Lightroom test results (2026-11-26)
 
@@ -354,3 +389,10 @@ Script: `spikes/lightroom_probe`. Sample: 50 photos from the 3 albums in the "Th
 | 2026-11-27 | Map popup | Includes the cover photo (MAP-6) |
 | 2026-11-27 | Layout and viewer | Photos in justified rows; viewer sized to the photo, with navigation and a dimmed background (LR-15) |
 | 2026-11-27 | Troll location | The median of album photos is unreliable for spread-out albums; the owner can take the location from a chosen photo (TRL-10) |
+| 2026-11-30 | Hosting (replaces AWS for public access) | The application stays local; the public pages are a static site on GitHub Pages, in a public repository |
+| 2026-11-30 | Image delivery (adds to live reference) | The static site holds stored copies of published photos, at 640 and 2048 px |
+| 2026-11-30 | Site address and branch | The `github.io` project address; a `gh-pages` branch replaced by one commit at each publish |
+| 2026-11-30 | Site size | The 1 GB limit is accepted; find another way to publish if it is outgrown |
+| 2026-11-30 | Rights | The owner is the photographer. Photos of trolls in public places are shared for non-commercial use only |
+| 2026-11-30 | Adobe terms | The owner decided they do not restrict publishing the owner's photos; not reviewed |
+| 2026-11-30 | Approval | Requirements v1.6 approved |

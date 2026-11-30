@@ -5,6 +5,7 @@ Adobe Lightroom. Unofficial, and not affiliated with the artist.
 
 - [Requirements](docs/requirements.md)
 - [Implementation plan](docs/implementation-plan.md)
+- [Static site plan](docs/static-site-plan.md): publishing the public pages to GitHub Pages
 - [Deployment plan](docs/deployment-plan.md): packaging and hardening, deferred
 
 ## Set up
