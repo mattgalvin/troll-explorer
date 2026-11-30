@@ -47,6 +47,7 @@ NEW_VISIT = {"album_id": "sallie", "visit_date": "2026-06-01", "photo_ids": ["a2
 
 ROUTES = [
     ("GET", "/api/trolls"),
+    ("PUT", "/api/trolls/order"),
     ("PATCH", "/api/trolls/1"),
     ("DELETE", "/api/trolls/1"),
     ("PUT", "/api/trolls/1/location"),
@@ -189,6 +190,51 @@ def test_the_troll_list_gives_the_cover_photo(
     assert cover() is None
 
 
+# --- Order -------------------------------------------------------------------
+
+
+def names(client: TestClient) -> list[str]:
+    return [t["name"] for t in client.get("/api/trolls").json()]
+
+
+def test_a_new_troll_goes_first_and_the_owner_can_reorder(
+    connected: TestClient, troll: dict[str, Any]
+) -> None:
+    second = save(connected, album_id="sallie", name="Sallie", photo_ids=[]).json()
+    assert names(connected) == ["Sallie", "Big Pete"]
+
+    order = {"troll_ids": [troll["id"], second["id"]]}
+    assert connected.put("/api/trolls/order", json=order).status_code == 204
+    assert names(connected) == ["Big Pete", "Sallie"]
+    states = [t["state"] for t in connected.get("/api/trolls").json()]
+    assert states == ["draft", "draft"]
+
+    # Deleting keeps the others in order, and a later troll still goes first
+    connected.delete(f"/api/visits/{second['visits'][0]['id']}")
+    assert connected.get("/api/trolls").json()[1]["state"] is None
+    connected.delete(f"/api/trolls/{second['id']}")
+    save(connected, album_id="sallie", name="Ann", photo_ids=[])
+    assert names(connected) == ["Ann", "Big Pete"]
+
+
+@pytest.mark.parametrize("change", ["missing", "repeated", "unknown", "empty"])
+def test_an_order_must_name_every_troll_once(
+    connected: TestClient, troll: dict[str, Any], change: str
+) -> None:
+    other = save(connected, album_id="sallie", name="Sallie", photo_ids=[]).json()["id"]
+    first = troll["id"]
+    ids = {
+        "missing": [first],
+        "repeated": [first, other, first],
+        "unknown": [first, other, 99],
+        "empty": [],
+    }[change]
+    response = connected.put("/api/trolls/order", json={"troll_ids": ids})
+    assert response.status_code == 409
+    assert "changed" in response.json()["detail"]
+    assert names(connected) == ["Sallie", "Big Pete"]
+
+
 # --- Visits ------------------------------------------------------------------
 
 
@@ -212,9 +258,15 @@ def test_listing_sorting_and_filtering(
     assert everything["countries"] == ["Denmark"]
     first = everything["visits"][1]
     assert (first["cover"]["asset_id"], first["photo_count"], first["state"]) == ("a3", 2, "draft")
-    assert listed() == ["Sallie", "Big Pete"]
+    assert listed() == ["Sallie", "Big Pete"]  # the troll order: the new one is first
+    assert listed(sort="newest") == ["Sallie", "Big Pete"]
     assert listed(sort="oldest") == ["Big Pete", "Sallie"]
-    assert listed(country="DENMARK") == ["Sallie", "Big Pete"]
+    other = next(t["id"] for t in connected.get("/api/trolls").json() if t["name"] == "Sallie")
+    reorder = {"troll_ids": [troll["id"], other]}
+    assert connected.put("/api/trolls/order", json=reorder).status_code == 204
+    assert listed() == ["Big Pete", "Sallie"]
+    assert listed(sort="newest") == ["Sallie", "Big Pete"]
+    assert listed(country="DENMARK") == ["Big Pete", "Sallie"]
     assert listed(country="Norway") == []
     assert listed(state="published") == []
     with Session(app.state.engine) as db:

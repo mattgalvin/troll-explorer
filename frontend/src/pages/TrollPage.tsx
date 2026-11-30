@@ -117,7 +117,7 @@ function Unvisited({ troll }: { troll: Troll }) {
           explanation={`${troll.name} is removed from your trolls. Nothing in Lightroom changes.`}
           pending={remove.isPending}
           error={remove.error}
-          onConfirm={() => remove.mutate(undefined, { onSuccess: () => void navigate('/map') })}
+          onConfirm={() => remove.mutate(undefined, { onSuccess: () => void navigate('/trolls') })}
         />
       </Group>
     </Stack>

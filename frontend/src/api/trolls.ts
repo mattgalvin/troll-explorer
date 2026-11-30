@@ -137,6 +137,8 @@ export interface TrollSummary {
   country: string | null
   visited: boolean
   cover: Cover | null
+  /** Whether the latest visit is published; null without a visit */
+  state: 'draft' | 'published' | null
 }
 
 export interface VisitSummary {
@@ -170,6 +172,28 @@ export interface PhotoSelection {
 
 export function useTrolls() {
   return useQuery({ queryKey: ['trolls'], queryFn: () => api<TrollSummary[]>('/api/trolls') })
+}
+
+/** Saves the order of all the trolls. Saves made in quick succession are sent in turn. */
+export function useReorderTrolls() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    scope: { id: 'troll-order' },
+    mutationFn: (ids: number[]) => send<void>('/api/trolls/order', 'PUT', { troll_ids: ids }),
+    onSuccess: async (_, ids) => {
+      // A reading started before the save would bring the old order back
+      await queryClient.cancelQueries({ queryKey: ['trolls'] })
+      queryClient.setQueryData<TrollSummary[]>(['trolls'], (trolls) =>
+        trolls ? ids.flatMap((id) => trolls.filter((troll) => troll.id === id)) : trolls,
+      )
+      // Other lists follow this order
+      for (const queryKey of [['visits'], ['public']]) {
+        queryClient.removeQueries({ queryKey })
+      }
+    },
+    // The trolls may have changed since the list was read
+    onError: () => queryClient.invalidateQueries({ queryKey: ['trolls'] }),
+  })
 }
 
 export function useVisits(filters: Record<string, string>) {

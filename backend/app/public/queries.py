@@ -12,18 +12,18 @@ from app.visits.models import PUBLISHED, Visit
 
 
 def published() -> Select[Visit, Troll]:
-    """Published visits with their trolls, newest first."""
+    """Published visits in the owner's troll order; a troll's own visits newest first."""
     return (
         select(Visit, Troll)
         .join(Troll, Visit.troll_id == Troll.id)
         .where(Visit.state == PUBLISHED)
         .options(selectinload(Visit.photos))
-        .order_by(Visit.visit_date.desc(), Visit.id.desc())
+        .order_by(Troll.position, Troll.id, Visit.visit_date.desc(), Visit.id.desc())
     )
 
 
 def filter_options(rows: Sequence[Row[Visit, Troll]]) -> tuple[list[str], list[Option]]:
-    """The countries and trolls the gallery can be filtered by."""
+    """The countries and trolls the gallery can be filtered by, trolls in the rows' order."""
     countries: dict[str, str] = {}
     trolls: dict[str, str] = {}
     for _, troll in rows:
@@ -32,16 +32,14 @@ def filter_options(rows: Sequence[Row[Visit, Troll]]) -> tuple[list[str], list[O
             countries.setdefault(troll.country.casefold(), troll.country)
     return (
         sorted(countries.values(), key=str.casefold),
-        sorted(
-            (Option(id=key, name=name) for key, name in trolls.items()),
-            key=lambda option: option.name.casefold(),
-        ),
+        [Option(id=key, name=name) for key, name in trolls.items()],
     )
 
 
 def map_entries(rows: Sequence[Row[Visit, Troll]]) -> list[MapEntry]:
-    """One entry for each troll, showing its latest visit. The rows must be newest first."""
+    """One entry for each troll, in the rows' order, showing its latest visit. Each troll's
+    rows must be newest first."""
     found: dict[int, MapEntry] = {}
     for visit, troll in rows:
         found.setdefault(troll.id, views.map_entry(troll, visit))
-    return sorted(found.values(), key=lambda entry: entry.name.casefold())
+    return list(found.values())

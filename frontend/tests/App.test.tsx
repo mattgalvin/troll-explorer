@@ -73,7 +73,7 @@ describe('signed in', () => {
     await openMenu()
     const items = screen.getAllByRole('menuitem')
     expect(items.map((item) => [item.textContent, item.getAttribute('href')])).toEqual([
-      ['Add troll', '/trolls/new'],
+      ['Manage trolls', '/trolls'],
       ['My map', '/map'],
       ['Visits', '/visits'],
       ['Lightroom', '/lightroom'],

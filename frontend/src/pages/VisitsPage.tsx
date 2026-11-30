@@ -41,7 +41,8 @@ export function VisitsPage() {
           value={filters.sort ?? ''}
           onChange={(event) => set('sort', event.currentTarget.value)}
           data={[
-            { value: '', label: 'Newest first' },
+            { value: '', label: 'Troll order' },
+            { value: 'newest', label: 'Newest first' },
             { value: 'oldest', label: 'Oldest first' },
           ]}
         />

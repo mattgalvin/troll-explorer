@@ -12,7 +12,7 @@ import type {
 
 export const PAGE_SIZE = 24
 
-/** data/gallery.json: every published visit, newest first. */
+/** data/gallery.json: every published visit, in the owner's troll order. */
 export interface SiteGallery {
   visits: (GalleryEntry & { troll_id: string })[]
   countries: string[]

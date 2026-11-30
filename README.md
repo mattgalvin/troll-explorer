@@ -73,8 +73,8 @@ application runs locally, nobody else on the internet can reach these pages; the
 The public pages are published to GitHub Pages as static files, at
 `https://<your GitHub name>.github.io/troll-explorer/`.
 
-Publishing a visit in the application only includes it in the next site publish. Edits and
-unpublishing also reach the website only then.
+Publishing a visit in the application only includes it in the next site publish. Edits,
+unpublishing and a new troll order also reach the website only then.
 
 ### Preview
 

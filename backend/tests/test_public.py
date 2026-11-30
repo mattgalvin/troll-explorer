@@ -236,11 +236,19 @@ def test_the_gallery_is_ordered_filtered_and_paged(
     everything = listing()
     assert names() == ["Sallie", "Big Pete"]
     assert everything["countries"] == ["Denmark", "Norway"]
+    assert [t["name"] for t in everything["trolls"]] == ["Sallie", "Big Pete"]
     assert everything["visits"][1]["cover"]["id"] == draft["photos"][0]["id"]
     assert names(country="denmark") == ["Big Pete"]
     sallie = next(t["id"] for t in everything["trolls"] if t["name"] == "Sallie")
     assert names(troll=sallie) == ["Sallie"]
     assert names(troll="1") == []
+    # The owner's order, not the date, decides the gallery, its troll filter and the map
+    ids = [t["id"] for t in reversed(connected.get("/api/trolls").json())]
+    assert connected.put("/api/trolls/order", json={"troll_ids": ids}).status_code == 204
+    assert names() == ["Big Pete", "Sallie"]
+    assert [t["name"] for t in listing()["trolls"]] == ["Big Pete", "Sallie"]
+    assert [t["name"] for t in visitor.get("/api/public/map").json()] == ["Big Pete", "Sallie"]
+    connected.put("/api/trolls/order", json={"troll_ids": ids[::-1]})
     monkeypatch.setattr("app.public.routes.PAGE_SIZE", 1)
     assert (names(page=2), listing(page=2)["pages"]) == (["Big Pete"], 2)
     assert listing(page=99)["page"] == 2

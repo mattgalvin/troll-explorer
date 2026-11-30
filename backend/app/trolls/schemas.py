@@ -198,7 +198,7 @@ class Cover(BaseModel):
 
 
 class TrollSummary(BaseModel):
-    """One troll on the owner's map."""
+    """One troll in the owner's list and on their map."""
 
     id: int
     name: str
@@ -207,6 +207,13 @@ class TrollSummary(BaseModel):
     country: str | None
     visited: bool
     cover: Cover | None  # from the latest visit
+    state: str | None  # whether the latest visit is published; none without a visit
+
+
+class TrollOrder(BaseModel):
+    """Every one of the owner's trolls, in the order wanted."""
+
+    troll_ids: list[int]
 
 
 class VisitSummary(BaseModel):

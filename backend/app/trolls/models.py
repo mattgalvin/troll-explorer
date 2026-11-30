@@ -26,5 +26,6 @@ class Troll(Timestamps, Base):
     year_built: Mapped[int | None]
     official_url: Mapped[str | None] = mapped_column(String(500))
     status: Mapped[str] = mapped_column(String(16))
+    position: Mapped[int]  # in the owner's order, smallest first; not always consecutive
 
     visits: Mapped[list[Visit]] = relationship(order_by=Visit.visit_date)

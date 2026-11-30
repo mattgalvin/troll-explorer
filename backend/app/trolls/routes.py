@@ -1,11 +1,11 @@
-"""Trolls: adding them from albums, reading, changing and deleting them. Owner only."""
+"""Trolls: adding them from albums, reading, changing, ordering and deleting them. Owner only."""
 
 import logging
 from dataclasses import asdict
 
 from fastapi import APIRouter, HTTPException, Request, status
 from fastapi.responses import JSONResponse
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.auth.sessions import CurrentSession, Database
@@ -22,6 +22,7 @@ from app.trolls.schemas import (
     TrollDetail,
     TrollFields,
     TrollLocation,
+    TrollOrder,
     TrollSummary,
 )
 from app.visits import service
@@ -36,6 +37,12 @@ def find_troll(db: Session, user_id: int, troll_id: int) -> Troll:
     if troll is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Troll not found")
     return troll
+
+
+def first_position(db: Session, user_id: int) -> int:
+    """A position ahead of all the owner's trolls, for a new one."""
+    lowest = db.scalar(select(func.min(Troll.position)).where(Troll.user_id == user_id))
+    return 0 if lowest is None else lowest - 1
 
 
 def _detail(troll: Troll) -> TrollDetail:
@@ -107,6 +114,7 @@ async def add_troll(
             return service.album_taken(existing)
         troll = Troll(
             user_id=user_id,
+            position=first_position(db, user_id),
             visits=[service.new_visit(user_id, new, catalog_id, in_album)],
             **new.model_dump(include=set(TrollFields.model_fields)),
         )
@@ -156,22 +164,39 @@ def list_trolls(session: CurrentSession, db: Database) -> list[TrollSummary]:
         select(Troll)
         .where(Troll.user_id == session.user_id)
         .options(selectinload(Troll.visits).selectinload(Visit.photos))
+        .order_by(Troll.position, Troll.id)
     )
-    return sorted(
-        (
-            TrollSummary(
-                id=t.id,
-                name=t.name,
-                latitude=t.latitude,
-                longitude=t.longitude,
-                country=t.country,
-                visited=bool(t.visits),
-                cover=service.cover(t.visits[-1]) if t.visits else None,
+    return [
+        TrollSummary(
+            id=t.id,
+            name=t.name,
+            latitude=t.latitude,
+            longitude=t.longitude,
+            country=t.country,
+            visited=bool(t.visits),
+            cover=service.cover(t.visits[-1]) if t.visits else None,
+            state=t.visits[-1].state if t.visits else None,
+        )
+        for t in trolls
+    ]
+
+
+@router.put("/api/trolls/order", status_code=status.HTTP_204_NO_CONTENT)
+async def order_trolls(
+    order: TrollOrder, request: Request, session: CurrentSession, db: Database
+) -> None:
+    # Held so that no troll is added or deleted between the check and the commit
+    async with request.app.state.save_lock:
+        owned = {t.id: t for t in db.scalars(select(Troll).where(Troll.user_id == session.user_id))}
+        if sorted(order.troll_ids) != sorted(owned):
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                "Your trolls have changed since this list was shown. Try again.",
             )
-            for t in trolls
-        ),
-        key=lambda t: (t.name.casefold(), t.id),
-    )
+        for position, troll_id in enumerate(order.troll_ids):
+            owned[troll_id].position = position
+        db.commit()
+    logger.info("Trolls reordered")
 
 
 @router.get("/api/trolls/{troll_id}")

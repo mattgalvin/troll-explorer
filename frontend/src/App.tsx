@@ -22,6 +22,7 @@ import { NewTrollPage } from './pages/NewTrollPage'
 import { ReviewTrollPage } from './pages/ReviewTrollPage'
 import { StatusPage } from './pages/StatusPage'
 import { TrollPage } from './pages/TrollPage'
+import { TrollsPage } from './pages/TrollsPage'
 import { PublicSourceContext } from './public/source'
 
 export function AppRoutes() {
@@ -52,6 +53,7 @@ export function AppRoutes() {
                   element={<LightroomPage account={account} />}
                 />
                 <Route path="lightroom/albums/:albumId" element={<AlbumPage />} />
+                <Route path="trolls" element={<TrollsPage />} />
                 <Route path="trolls/new" element={<NewTrollPage account={account} />} />
                 <Route
                   path="trolls/new/folders/:folderId"

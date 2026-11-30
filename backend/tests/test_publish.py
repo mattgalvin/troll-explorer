@@ -165,12 +165,26 @@ def test_later_publishes_replace_the_commit_and_describe_the_changes(
     assert "Visits added: 0" in site.shown
     assert "Visits changed: 0" in site.shown
     assert "Photos: 0 added, 0 changed, 2 removed" in site.shown
+    assert "The troll order has changed" not in site.shown
 
     connected.post(f"/api/visits/{other['id']}/publish")
     site.build()
     site.publish()
     assert "Visits added: 1" in site.shown
     assert f"data/visits/{other['id']}.json" in files_on(remote)
+
+
+def test_a_new_troll_order_is_reported(site: Site, connected: TestClient) -> None:
+    other = create(connected, album_id="sallie", name="Sallie", visit_date="2027-01-01")
+    connected.post(f"/api/visits/{other['id']}/publish")
+    site.build()
+    site.publish()
+    ids = [t["id"] for t in connected.get("/api/trolls").json()]
+    connected.put("/api/trolls/order", json={"troll_ids": ids[::-1]})
+    site.build()
+    assert site.publish()
+    assert "The troll order has changed" in site.shown
+    assert "Visits changed: 0" in site.shown
 
 
 def test_edited_text_and_pictures_count_as_changes(
