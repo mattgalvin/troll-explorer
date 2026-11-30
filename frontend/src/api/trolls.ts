@@ -235,7 +235,12 @@ function useChange<Input, Result>(change: (input: Input) => Promise<Result>) {
       // Not awaited: they only refresh what a page already shows
       void queryClient.invalidateQueries({ queryKey: ['public', 'preview'] })
       void queryClient.invalidateQueries({ queryKey: ['lightroom', 'missing'] })
-      await queryClient.invalidateQueries({ queryKey: ['used-albums'] })
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['used-albums'] }),
+        // The troll page shows its visit too, and a changed visit does not carry the troll
+        isVisitPage(result) &&
+          queryClient.invalidateQueries({ queryKey: ['troll', String(result.troll_id)] }),
+      ])
     },
   })
 }
