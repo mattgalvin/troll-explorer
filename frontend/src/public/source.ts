@@ -23,7 +23,6 @@ export interface PublicVisit {
   visit_date: string
   title: string | null
   story: string | null
-  author: string | null
   troll: {
     id: string
     name: string

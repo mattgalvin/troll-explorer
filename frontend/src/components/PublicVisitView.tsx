@@ -24,10 +24,7 @@ export function PublicVisitView({ visit }: { visit: PublicVisit }) {
       <div>
         <Title order={1}>{troll.name}</Title>
         {place && <Text size="lg">{place}</Text>}
-        <Text c="dimmed">
-          Visited {visit.visit_date}
-          {visit.author ? ` by ${visit.author}` : ''}
-        </Text>
+        <Text c="dimmed">Visited {visit.visit_date}</Text>
       </div>
       {visit.title && <Title order={2}>{visit.title}</Title>}
       {/* react-markdown ignores raw HTML; images are left out so a story cannot load other sites */}

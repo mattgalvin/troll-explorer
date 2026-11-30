@@ -5,7 +5,7 @@ import secrets
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.responses import RedirectResponse
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel
 from sqlalchemy import select
 
 from app.auth import google
@@ -113,43 +113,19 @@ async def finish_sign_in(
 
 class Account(BaseModel):
     email: str
-    display_name: str | None
     csrf_token: str
-
-
-class AccountUpdate(BaseModel):
-    display_name: str | None = Field(max_length=80)
-
-    @field_validator("display_name", mode="before")
-    @classmethod
-    def tidy(cls, value: object) -> object:
-        if isinstance(value, str):
-            value = value.strip() or None
-            if value and not value.isprintable():
-                raise ValueError("The name contains characters that cannot be shown")
-        return value
 
 
 def _account(session: CurrentSession, response: Response) -> Account:
     response.headers["Cache-Control"] = "no-store"
     return Account(
         email=session.user.email,
-        display_name=session.user.display_name,
         csrf_token=session.csrf_token,
     )
 
 
 @router.get("/api/me")
 def read_account(session: CurrentSession, response: Response) -> Account:
-    return _account(session, response)
-
-
-@router.patch("/api/me")
-def update_account(
-    change: AccountUpdate, session: CurrentSession, db: Database, response: Response
-) -> Account:
-    session.user.display_name = change.display_name
-    db.commit()
     return _account(session, response)
 
 

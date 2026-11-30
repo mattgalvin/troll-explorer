@@ -10,7 +10,6 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response,
 from sqlalchemy import Row, select
 from sqlalchemy.orm import Session
 
-from app.auth.models import User
 from app.db import get_db
 from app.lightroom.errors import LightroomError, NotFound
 from app.lightroom.library import Size
@@ -112,7 +111,7 @@ def read_visit(visit_id: str, db: Database) -> PublicVisit:
     if row is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Visit not found")
     visit, troll = row
-    return views.visit_view(troll, visit, db.get_one(User, visit.user_id))
+    return views.visit_view(troll, visit)
 
 
 @router.get("/map", dependencies=[Depends(limit_data)])

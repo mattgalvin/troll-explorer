@@ -177,7 +177,6 @@ def test_deleting_a_published_visit_removes_it(
 def test_public_answers_hold_only_public_fields(
     connected: TestClient, visitor: TestClient, draft: dict[str, Any]
 ) -> None:
-    connected.patch("/api/me", json={"display_name": "Troll Hunter"})
     publish(connected, draft)
     answers = [
         visitor.get("/api/public/visits").json(),
@@ -185,9 +184,8 @@ def test_public_answers_hold_only_public_fields(
         visitor.get("/api/public/map").json(),
     ]
     visit = answers[1]
-    assert visit["author"] == "Troll Hunter"
     assert visit["photos"][0]["latitude"] == 55.004  # locations are public by decision
-    assert set(visit) == {"id", "visit_date", "title", "story", "author", "troll", "photos"}
+    assert set(visit) == {"id", "visit_date", "title", "story", "troll", "photos"}
     assert set(visit["photos"][0]) == {
         "id",
         "caption",

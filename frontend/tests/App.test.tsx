@@ -1,12 +1,12 @@
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { AppRoutes } from '../src/App'
 import { emptyGallery } from './render'
 
-const owner = { email: 'owner@example.com', display_name: null, csrf_token: 'token-1' }
+const owner = { email: 'owner@example.com', csrf_token: 'token-1' }
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
 
 type Handler = (path: string, init?: RequestInit) => Response
@@ -17,8 +17,9 @@ function show(path: string, handler: Handler) {
   )
   vi.stubGlobal('fetch', fetch)
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  // Mantine's test setting has no transitions, so an opened menu can be used at once
   render(
-    <MantineProvider>
+    <MantineProvider env="test">
       <QueryClientProvider client={client}>
         <MemoryRouter initialEntries={[path]}>
           <AppRoutes />
@@ -36,7 +37,7 @@ describe('signed out', () => {
     show('/', signedOut)
     const link = await screen.findByRole('link', { name: 'Sign in' })
     expect(link).toHaveAttribute('href', '/auth/google/start')
-    expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Manage' })).not.toBeInTheDocument()
   })
 
   it('explains a refused account', async () => {
@@ -50,12 +51,6 @@ describe('signed out', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  it('does not show settings', async () => {
-    show('/settings', signedOut)
-    await screen.findByRole('link', { name: 'Sign in' })
-    expect(screen.queryByLabelText('Public display name')).not.toBeInTheDocument()
-  })
-
   it('says when the server is unavailable', async () => {
     show('/', () => json({}, 502))
     expect(await screen.findByText('The server is unavailable')).toBeInTheDocument()
@@ -63,11 +58,45 @@ describe('signed out', () => {
 })
 
 describe('signed in', () => {
+  const signedIn: Handler = () => json(owner)
+  const openMenu = async () => {
+    fireEvent.click(await screen.findByRole('button', { name: 'Manage' }))
+    return screen.findAllByRole('menuitem')
+  }
+
+  it('keeps the owner pages in the Manage menu', async () => {
+    show('/', signedIn)
+    await screen.findByRole('button', { name: 'Manage' })
+    expect(screen.getByRole('link', { name: 'Gallery' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Map' })).toHaveAttribute('href', '/gallery/map')
+    expect(screen.queryByRole('menuitem')).not.toBeInTheDocument()
+    await openMenu()
+    const items = screen.getAllByRole('menuitem')
+    expect(items.map((item) => [item.textContent, item.getAttribute('href')])).toEqual([
+      ['Add troll', '/trolls/new'],
+      ['My map', '/map'],
+      ['Visits', '/visits'],
+      ['Lightroom', '/lightroom'],
+      ['Sign out', null],
+    ])
+    expect(items.filter((item) => item.hasAttribute('aria-current'))).toEqual([])
+  })
+
+  it('marks the current page in the menu', async () => {
+    show('/visits', (path) =>
+      path.startsWith('/api/visits') ? json({ visits: [], countries: [] }) : json(owner),
+    )
+    await openMenu()
+    expect(screen.getByRole('menuitem', { name: 'Visits' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('menuitem', { name: 'My map' })).not.toHaveAttribute('aria-current')
+  })
+
   it('signs out with the CSRF token', async () => {
     const fetch = show('/', (path) =>
       path === '/auth/logout' ? new Response(null, { status: 204 }) : json(owner),
     )
-    fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }))
+    await openMenu()
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Sign out' }))
     expect(await screen.findByRole('link', { name: 'Sign in' })).toBeInTheDocument()
     expect(fetch).toHaveBeenCalledWith(
       '/auth/logout',
@@ -75,35 +104,17 @@ describe('signed in', () => {
     )
   })
 
-  it('saves the display name', async () => {
-    const fetch = show('/settings', (_, init) =>
-      json(init?.method === 'PATCH' ? { ...owner, display_name: 'Troll Hunter' } : owner),
-    )
-    const field = await screen.findByLabelText('Public display name')
-    fireEvent.change(field, { target: { value: ' Troll Hunter ' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-    expect(await screen.findByText('Saved')).toBeInTheDocument()
-    await waitFor(() => expect(field).toHaveValue('Troll Hunter'))
-    fireEvent.change(field, { target: { value: 'Another' } })
-    expect(screen.queryByText('Saved')).not.toBeInTheDocument()
-    expect(fetch).toHaveBeenCalledWith(
-      '/api/me',
-      expect.objectContaining({ method: 'PATCH', body: '{"display_name":" Troll Hunter "}' }),
-    )
-  })
-
-  it('keeps the entry when saving fails', async () => {
-    show('/settings', (_, init) => (init?.method === 'PATCH' ? json({}, 500) : json(owner)))
-    const field = await screen.findByLabelText('Public display name')
-    fireEvent.change(field, { target: { value: 'Keep me' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-    expect(await screen.findByText(/was not saved/)).toBeInTheDocument()
-    expect(field).toHaveValue('Keep me')
+  it('says when signing out fails', async () => {
+    show('/', (path) => (path === '/auth/logout' ? json({}, 500) : json(owner)))
+    await openMenu()
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Sign out' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Sign-out failed')
   })
 
   it('returns to sign-in when the session has ended', async () => {
-    show('/settings', (_, init) => (init?.method === 'PATCH' ? json({}, 401) : json(owner)))
-    fireEvent.click(await screen.findByRole('button', { name: 'Save' }))
+    show('/', (path) => (path === '/auth/logout' ? json({}, 401) : json(owner)))
+    await openMenu()
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Sign out' }))
     expect(await screen.findByRole('link', { name: 'Sign in' })).toBeInTheDocument()
   })
 })

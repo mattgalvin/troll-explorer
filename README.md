@@ -44,7 +44,7 @@ If you already have an `.env`, add these three lines to it.
    (cd backend && uv run python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())")
    ```
 
-4. Restart, sign in, open **Lightroom** and choose **Connect Lightroom**.
+4. Restart, sign in, open **Manage → Lightroom** and choose **Connect Lightroom**.
 
 Disconnecting deletes the stored tokens. Nothing in the Lightroom library is ever changed, and no
 images are saved by the application.
