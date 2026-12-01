@@ -10,7 +10,7 @@
 | [0002](plans/0002-deployment.md) | Deployment: packaging and hardening | Deferred | 2026-11-30 | v1.5 |
 | [0003](plans/0003-static-site.md) | Static site on GitHub Pages | Complete | 2026-11-30 | v1.5 to v1.6 |
 | [0004](plans/0004-site-enhancements.md) | Site enhancements | Complete | 2026-11-30 | v1.6 to v1.7 |
-| [0005](plans/0005-quality-and-security-checks.md) | Quality and security checks | In progress | 2026-12-01 | v1.7 to v1.8 |
+| [0005](plans/0005-quality-and-security-checks.md) | Quality and security checks | Complete | 2026-12-01 | v1.7 to v1.8 |
 
 ## Conventions
 

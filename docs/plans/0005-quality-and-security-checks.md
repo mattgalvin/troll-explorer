@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | In progress: phases 0 to 3 complete; phase 4 measured, with no findings. Approved 2026-12-01 |
+| Status | Complete: all phases. Every finding is fixed or accepted. Approved 2026-12-01 |
 | Created | 2026-12-01 |
-| Completed | Not completed |
+| Completed | 2026-12-01 |
 | Requirements | Based on [requirements](../requirements.md) v1.7; produced v1.8 (capacity) |
 | Takes over | Section 3.3 of [plan 0002](0002-deployment.md) |
 
@@ -202,6 +202,15 @@ application is not reachable from the internet and does not compress what it sen
 
 Not measured: the time Adobe takes to supply images; a slower processor, such as a phone's; the
 development server that `scripts/dev.sh` runs; and the site on GitHub Pages itself.
+
+### Phase 5 results (2026-12-01)
+
+| Item | Result |
+|---|---|
+| Findings | 24 recorded: each is fixed or accepted. Phase 4 added none |
+| Publishing | The public page fixes were published, and the owner checked the live site (phase 3 results). Phase 4 changed no application or site code |
+| Requirements | No change beyond v1.8 |
+| Left for later | The script restriction in finding 10, with the production server in [plan 0002](0002-deployment.md). The accepted findings, and what each phase lists as not checked, stay as recorded |
 
 ## 7. Risks
 

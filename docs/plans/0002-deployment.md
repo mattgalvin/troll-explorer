@@ -29,9 +29,9 @@ These parts of the approved requirements stay unmet or unconfirmed:
 | Containers (section 6) | Not met |
 | Packaged to run in containers (section 2.1) | Not met |
 | Documented backup and restore (section 7.4) | Not met |
-| Accessibility, WCAG 2.1 AA (section 7.3) | To be checked in [plan 0005](0005-quality-and-security-checks.md) |
-| Current browsers, including iOS Safari and Android Chrome (section 7.3) | To be checked in [plan 0005](0005-quality-and-security-checks.md) |
-| Performance and capacity (section 7.2) | To be checked in [plan 0005](0005-quality-and-security-checks.md) |
+| Accessibility, WCAG 2.1 AA (section 7.3) | Checked in [plan 0005](0005-quality-and-security-checks.md), with some findings accepted. Screen readers not tested |
+| Current browsers, including iOS Safari and Android Chrome (section 7.3) | Checked in [plan 0005](0005-quality-and-security-checks.md). Safari not tried on a real device |
+| Performance and capacity (section 7.2) | Met in the measurements of [plan 0005](0005-quality-and-security-checks.md), made on one computer |
 
 The AWS migration relies on container images (requirements section 8), so the packaging work is needed before then.
 
