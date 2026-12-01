@@ -17,6 +17,8 @@ class Settings(BaseSettings):
 
     database_url: str = f"sqlite:///{REPO_ROOT / 'data' / 'troll-explorer.db'}"
     log_level: str = "INFO"
+    # The interactive API page runs scripts from a public CDN, as this application's own
+    api_docs: bool = False
     map_tile_url: str = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
     map_attribution: str = "© OpenStreetMap contributors"
 

@@ -47,6 +47,7 @@ The parts are independent apart from the order noted, and can be taken up separa
 - FastAPI serves both the API and the built front end over HTTPS on port 8443, in one container. The redirect addresses registered with Google and Adobe stay the same.
 - Docker Compose set-up with the database on a volume. Secrets and certificates are supplied at run time, not built into the image.
 - Run migrations on start.
+- Send a content security policy that restricts which scripts run (finding 10 of [plan 0005](0005-quality-and-security-checks.md)).
 - Move the existing database into the volume without losing data.
 - Document the container set-up.
 

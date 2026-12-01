@@ -1,5 +1,6 @@
 """Database engine, per-request sessions and the declarative base."""
 
+import contextlib
 from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
@@ -48,12 +49,24 @@ def get_db(request: Request) -> Iterator[Session]:
         yield session
 
 
+def _keep_private(database: Path) -> None:
+    """Create the file if need be, readable and writable by its owner only."""
+    database.parent.mkdir(parents=True, exist_ok=True)
+    # Some file systems have no such permissions; the database is still usable there
+    with contextlib.suppress(OSError):
+        if not database.exists():
+            database.touch(mode=0o600)
+        if database.is_file():
+            database.chmod(0o600)
+
+
 def build_engine(database_url: str) -> Engine:
     url = make_url(database_url)
     is_sqlite = url.get_backend_name() == "sqlite"
     if is_sqlite and url.database and url.database != ":memory:":
-        Path(url.database).parent.mkdir(parents=True, exist_ok=True)
-    engine = create_engine(url)
+        _keep_private(Path(url.database))
+    # Error messages, which are logged, must not repeat stored values
+    engine = create_engine(url, hide_parameters=True)
     if is_sqlite:
         # SQLite ignores foreign keys unless asked; PostgreSQL always enforces them
         @event.listens_for(engine, "connect")

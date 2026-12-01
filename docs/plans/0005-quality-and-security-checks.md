@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Approved 2026-12-01 |
+| Status | In progress: phase 0 complete; the findings of phase 1 are fixed or accepted. Approved 2026-12-01 |
 | Created | 2026-12-01 |
 | Completed | Not completed |
 | Requirements | Based on [requirements](../requirements.md) v1.7; produced v1.8 (capacity) |
@@ -111,7 +111,36 @@ One branch and pull request each, merged after review. Every phase passes `scrip
 
 | # | Phase | Severity | Finding | Outcome |
 |---|---|---|---|---|
-| 1 | 1 | To be assessed | `cross-spawn` advisory GHSA-ghv9-86vm-4v8m | Open |
+| 1 | 1 | Low here | `cross-spawn`, used by the linter, had an advisory (GHSA-ghv9-86vm-4v8m) rated critical. It concerns Windows; the project runs on Linux | Fixed: updated to 7.1.2 |
+| 2 | 1 | Medium | The interactive API page ran scripts from a public CDN on the application's own address, so they could act as the signed-in owner | Fixed: off unless `API_DOCS=true` |
+| 3 | 1 | Low | Other sites could frame the application, and answers did not forbid guessing content types or storing private data | Fixed: protective headers |
+| 4 | 1 | Low | The static site had no content security policy | Fixed: set in the page |
+| 5 | 1 | Low | Other users of the computer could read the database file | Fixed: owner only |
+| 6 | 1 | Low | A database error written to the log could include stored values | Fixed: values are left out |
+| 7 | 1 | Low | CI actions were named by tags, which can be moved to other code | Fixed: named by commit |
+| 8 | 1 | Low | Disconnecting Lightroom deletes the stored tokens but does not revoke them at Adobe | Accepted 2026-12-01; access can be removed in the Adobe account |
+| 9 | 1 | Information | GitHub Pages sends no headers, so another site can frame the static site, which has nothing to act on | Accepted 2026-12-01 |
+| 10 | 1 | Low | The application's pages do not restrict which scripts run, because the development server needs scripts written into the page | Accepted 2026-12-01; to be added with the production server (plan 0002) |
+| 11 | 1 | Low | The application answers any host name, and `/api/config`, `/api/health` and the API description have no rate limit. It is reachable from this computer only | Accepted 2026-12-01, until hosting is planned |
+| 12 | 1 | Low | The `main` branch on GitHub is not protected | Fixed by the owner: force pushes and deletion are blocked |
+| 13 | 1 | Information | A personal email address is in the public commit history | Accepted 2026-12-01: the history stays, and the address is not changed for now |
+
+### Phase 1 results (2026-12-01)
+
+| Area | Result |
+|---|---|
+| Access | Every route outside a short open list refuses signed-out requests, and every change needs the CSRF token. Tests now cover all routes, including new ones |
+| Public data | Public answers and the export are built field by field from published visits only. No finding |
+| Sign-in and sessions | State, nonce, PKCE, token verification, cookie settings, expiry and sign-out reviewed. Findings 8 and 11 |
+| Input and output | Validation, Markdown, links, Lightroom identifiers and addresses, and image metadata removal reviewed. No finding |
+| Tokens and logs | Tokens are encrypted; logs omit query strings and Lightroom addresses. Findings 5 and 6 |
+| Browser protections | Findings 2 to 4, 9 and 10 |
+| Publishing | Content, file checks and the branch update reviewed. No finding |
+| Repository | All 579 file versions in 45 commits, and the commit messages, searched for the current secrets, account details and Lightroom identifiers, and for common key formats. None found. Finding 13 |
+| Dependencies | `npm audit` clean after finding 1; `pip-audit` found nothing in the back end. Finding 7 |
+
+Not checked: GitHub's secret scanning and dependency alert settings, which the access used could
+not read.
 
 ## 7. Risks
 
