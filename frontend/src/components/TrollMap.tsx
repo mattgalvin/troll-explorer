@@ -1,4 +1,5 @@
 import 'leaflet/dist/leaflet.css'
+import './map.css'
 import { Anchor, Box, Center, Loader, Text } from '@mantine/core'
 import { divIcon, latLngBounds } from 'leaflet'
 import { useMemo, useState } from 'react'

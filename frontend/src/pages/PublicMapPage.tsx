@@ -38,7 +38,7 @@ export function PublicMapPage() {
       <List aria-label="Trolls">
         {query.data.map((troll) => (
           <List.Item key={troll.id}>
-            <Anchor component={Link} to={`/gallery/${troll.visit_id}`}>
+            <Anchor component={Link} to={`/gallery/${troll.visit_id}`} underline="always">
               {troll.name}
             </Anchor>
             , visited {troll.visit_date}

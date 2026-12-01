@@ -19,6 +19,11 @@ export async function watch(context: BrowserContext, problems: string[]) {
   context.on('page', follow)
 }
 
+/** Signs in without loading a page, whose requests the first test step would cut short. */
+export async function signIn(page: Page) {
+  await page.request.get('/__test__/sign-in', { maxRedirects: 0 })
+}
+
 interface Fixtures {
   /** A signed-in browser window */
   owner: Page
@@ -32,7 +37,7 @@ export const test = base.extend<Fixtures>({
     const problems: string[] = []
     await watch(context, problems)
     const page = await context.newPage()
-    await page.goto('/__test__/sign-in')
+    await signIn(page)
     await provide(page)
     await context.close()
     expect(problems).toEqual([])

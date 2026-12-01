@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In progress: phases 0 and 1 complete; phase 2 built. Approved 2026-12-01 |
+| Status | In progress: phases 0 to 2 complete; phase 3's findings are fixed or accepted, and the owner's browsers are still to check. Approved 2026-12-01 |
 | Created | 2026-12-01 |
 | Completed | Not completed |
 | Requirements | Based on [requirements](../requirements.md) v1.7; produced v1.8 (capacity) |
@@ -124,6 +124,17 @@ One branch and pull request each, merged after review. Every phase passes `scrip
 | 11 | 1 | Low | The application answers any host name, and `/api/config`, `/api/health` and the API description have no rate limit. It is reachable from this computer only | Accepted 2026-12-01, until hosting is planned |
 | 12 | 1 | Low | The `main` branch on GitHub is not protected | Fixed by the owner: force pushes and deletion are blocked |
 | 13 | 1 | Information | A personal email address is in the public commit history | Accepted 2026-12-01: the history stays, and the address is not changed for now |
+| 14 | 3 | Medium | Text was too faint to meet contrast rules: links, secondary text and coloured messages and badges in light mode, and secondary and error text in dark mode | Fixed: darker colours in light mode, lighter in dark |
+| 15 | 3 | Medium | Photo buttons showed nothing when the keyboard was on them | Fixed |
+| 16 | 3 | Low | Links within text, including the map credit in WebKit, were marked by colour alone | Fixed: underlined |
+| 17 | 3 | Low | The owner menu held an element that a menu may not hold | Fixed |
+| 18 | 3 | Low | Every page had the same title | Fixed: the page's heading, then the site name |
+| 19 | 3 | Low | Dots on a visit's map took keyboard focus without a name | Fixed |
+| 20 | 3 | Low | The Visits table made a narrow page scroll sideways | Fixed: the table scrolls by itself |
+| 21 | 3 | Low | The borders of text fields and lists are faint, below the 3:1 contrast rule | Fixed 2026-12-01, with checkbox borders; a test measures them |
+| 22 | 3 | Low | The header scrolls sideways, hiding its last item, for a signed-in owner at 320 px, and for **Sign in** at 360 px with wider text spacing. The static site is not affected | Accepted 2026-12-01; owner screens are designed for desktop |
+| 23 | 3 | Information | A photo's text alternative gives the troll's name and a number, not what the photo shows. Captions appear beside photos | Accepted 2026-12-01 |
+| 24 | 3 | Information | Escape does not close a map popup while the keyboard is on its marker. It has a close button, and the list under the map gives the same links | Accepted 2026-12-01 |
 
 ### Phase 1 results (2026-12-01)
 
@@ -141,6 +152,24 @@ One branch and pull request each, merged after review. Every phase passes `scrip
 
 Not checked: GitHub's secret scanning and dependency alert settings, which the access used could
 not read.
+
+### Phase 3 results (2026-12-01)
+
+All against made-up data. 158 browser tests pass in Chromium, Firefox and WebKit.
+
+| Area | Result |
+|---|---|
+| Automated rules | axe-core, WCAG 2.1 A and AA: public pages of the application and static site at desktop and 360 px, and owner pages with their main dialogs, in light and dark. No faults remain that the rules find. Findings 14, 16 and 17 |
+| Keyboard | Tab order on the public pages, the photo viewer, the owner menu and map markers. Findings 15, 19 and 24 |
+| Page titles and text alternatives | Findings 18 and 23 |
+| Narrow screens and zoom | Public pages do not scroll sideways at 360 or 320 px; owner pages do not at 640 px (200% zoom). Findings 20 and 22 |
+| Text spacing | Public pages at 360 px with wider spacing. Finding 22 |
+| Field and checkbox borders | Finding 21 |
+| Browsers | Playwright's Chromium, Firefox and WebKit. The owner's real browsers: not yet checked |
+
+Not checked: screen readers; adding and editing with the keyboard from start to finish; dragging,
+which has keyboard tests of its own in the front-end tests; and whether photo captions and
+descriptions are meaningful.
 
 ## 7. Risks
 

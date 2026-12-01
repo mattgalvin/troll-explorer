@@ -23,7 +23,8 @@ function OwnerMenu({ account }: { account: Account }) {
   return (
     <>
       <Divider orientation="vertical" h={24} style={{ alignSelf: 'center' }} aria-hidden="true" />
-      <Menu position="bottom-end" width={180}>
+      {/* Without the placeholder, which is not allowed in a menu, focus goes to the first item */}
+      <Menu position="bottom-end" width={180} withInitialFocusPlaceholder={false}>
         <Menu.Target>
           <Button
             variant={inOwnerArea ? 'light' : 'subtle'}

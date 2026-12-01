@@ -96,6 +96,9 @@ def _settings(folder: Path, origin: str) -> Settings:
         ca_bundle=None,
         map_tile_url=f"{origin}/__test__/tiles/{{z}}/{{x}}/{{y}}.png",
         map_attribution="Test tiles",
+        # The tests ask for pages far faster than a visitor would
+        public_requests_per_minute=100_000,
+        public_images_per_minute=100_000,
     )
 
 

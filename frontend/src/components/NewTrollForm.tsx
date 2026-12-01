@@ -104,7 +104,7 @@ export function NewTrollForm({ album }: { album: AlbumSummary }) {
           <List>
             {duplicates?.found.map((match) => (
               <List.Item key={match.id}>
-                <Anchor href={`/trolls/${match.id}`} target="_blank">
+                <Anchor href={`/trolls/${match.id}`} target="_blank" underline="always">
                   {match.name}
                 </Anchor>
                 {': '}

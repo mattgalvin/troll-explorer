@@ -1,0 +1,4 @@
+/* The credit's links must stand out from its text by more than colour */
+.leaflet-container .leaflet-control-attribution a {
+  text-decoration: underline;
+}

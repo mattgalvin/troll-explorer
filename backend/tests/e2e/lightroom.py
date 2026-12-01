@@ -1,4 +1,4 @@
-"""The Lightroom library the end-to-end tests browse: one folder, one album, three photos."""
+"""The Lightroom library the end-to-end tests browse: one folder of albums, with three photos."""
 
 from pathlib import Path
 from typing import Any
@@ -10,7 +10,13 @@ from tests.lightroom_fakes import API, asset, lr, node
 
 PICTURES = Path(__file__).parent / "pictures"
 CATALOG = "e2ecatalog000001"
-ALBUM = "e2ealbum00000001"
+# Album ID to name. Every album holds the same photos.
+ALBUMS = {
+    "e2ealbum00000001": "Little Sallie",
+    "e2ealbum00000002": "Big Pete",
+    "e2ealbum00000003": "Mother Strong Tail",
+    "e2ealbum00000004": "Daddy Bird Eye",
+}
 # Asset ID to the picture it shows, with its size and where it was taken
 PHOTOS = {
     "e2easset00000001": ("wide", 640, 427, 55.6761, 12.5683),
@@ -47,12 +53,15 @@ def fake_lightroom(router: respx.MockRouter) -> None:
             {
                 "resources": [
                     node("e2efolder0000001", "Thomas Dambo Trolls", "collection_set"),
-                    node(ALBUM, "Little Sallie", "collection", "e2efolder0000001"),
+                    *(
+                        node(album, name, "collection", "e2efolder0000001")
+                        for album, name in ALBUMS.items()
+                    ),
                 ]
             }
         )
     )
-    router.get(url__regex=rf"{base}/albums/{ALBUM}/assets\?").mock(
+    router.get(url__regex=rf"{base}/albums/({'|'.join(ALBUMS)})/assets\?").mock(
         return_value=lr({"resources": _assets()})
     )
     router.get(url__regex=rf"{base}/assets/(?P<asset_id>e2easset\d+)/renditions/\w+").mock(

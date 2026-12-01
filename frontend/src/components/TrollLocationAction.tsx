@@ -24,7 +24,7 @@ export function TrollLocationAction(props: Props) {
     roundedPoint(troll).longitude === place.longitude
   if (current) {
     return (
-      <Badge color="teal" size="lg">
+      <Badge color="teal.9" size="lg">
         Troll location
       </Badge>
     )

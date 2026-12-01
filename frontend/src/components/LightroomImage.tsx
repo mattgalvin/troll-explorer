@@ -64,8 +64,18 @@ export function LightroomImage({ assetId, size, alt, ratio, height, onShape, onC
     <button
       type="button"
       onClick={onClick}
-      style={{ all: 'unset', display: 'block', width: '100%', cursor: 'pointer' }}
-      // "all: unset" removes the focus ring, so Mantine's is restored here
+      // Plain, without "all: unset", which would also remove the focus ring
+      style={{
+        display: 'block',
+        width: '100%',
+        padding: 0,
+        border: 0,
+        background: 'none',
+        color: 'inherit',
+        font: 'inherit',
+        textAlign: 'inherit',
+        cursor: 'pointer',
+      }}
       className="mantine-focus-auto"
     >
       {image}

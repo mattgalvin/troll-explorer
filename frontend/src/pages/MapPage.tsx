@@ -53,7 +53,7 @@ export function MapPage() {
         <List aria-label="Trolls">
           {shown.map((troll) => (
             <List.Item key={troll.id}>
-              <Anchor component={Link} to={`/trolls/${troll.id}`}>
+              <Anchor component={Link} to={`/trolls/${troll.id}`} underline="always">
                 {troll.name}
               </Anchor>
               {troll.country ? `, ${troll.country}` : ''} (

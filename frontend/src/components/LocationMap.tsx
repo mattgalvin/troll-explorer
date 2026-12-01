@@ -1,6 +1,12 @@
 import 'leaflet/dist/leaflet.css'
+import './map.css'
 import { Box, Center, Loader } from '@mantine/core'
-import { divIcon, latLngBounds, type Marker as LeafletMarker } from 'leaflet'
+import {
+  divIcon,
+  latLngBounds,
+  type Marker as LeafletMarker,
+  type Path as LeafletPath,
+} from 'leaflet'
 import { useEffect } from 'react'
 import {
   CircleMarker,
@@ -111,6 +117,14 @@ export function LocationMap({ value, onChange, label, photos = [], height = 360 
             center={[photo.latitude, photo.longitude]}
             radius={5}
             pathOptions={{ color: '#1c7ed6', fillOpacity: 0.8 }}
+            // The dot can take keyboard focus, so it needs a name of its own
+            eventHandlers={{
+              add: (event) => {
+                const dot = (event.target as LeafletPath).getElement()
+                dot?.setAttribute('role', 'img')
+                dot?.setAttribute('aria-label', `Where taken: ${photo.label}`)
+              },
+            }}
           >
             <Tooltip>{photo.label}</Tooltip>
           </CircleMarker>
