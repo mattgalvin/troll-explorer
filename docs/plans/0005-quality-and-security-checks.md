@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In progress: phase 0 complete; the findings of phase 1 are fixed or accepted. Approved 2026-12-01 |
+| Status | In progress: phases 0 and 1 complete; phase 2 built. Approved 2026-12-01 |
 | Created | 2026-12-01 |
 | Completed | Not completed |
 | Requirements | Based on [requirements](../requirements.md) v1.7; produced v1.8 (capacity) |
