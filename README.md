@@ -151,6 +151,14 @@ They run in Chromium. To run them in Firefox and WebKit too, install those once 
 cd frontend && npm run test:browsers
 ```
 
+To measure speed with 200 trolls of 10 photos each, including public pages on a simulated 4G
+connection, build the front end and run the following. It takes about five minutes and prints a
+`RESULT` line for each measurement.
+
+```bash
+cd frontend && npm run test:performance
+```
+
 ## Layout
 
 | Folder | Contents |

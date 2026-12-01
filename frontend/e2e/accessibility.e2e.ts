@@ -10,9 +10,14 @@ const sample = withSample(test)
 
 /** What automated rules find wrong with the page as it now stands. */
 async function faults(page: Page) {
-  // A dialog or menu part way into view has the wrong colours
-  await page.waitForFunction(() =>
-    document.getAnimations().every((animation) => animation.playState !== 'running'),
+  // A dialog or menu part way into view has the wrong colours. It may not have started to
+  // fade in yet, so its opacity is checked as well as any animation under way.
+  await page.waitForFunction(
+    () =>
+      document.getAnimations().every((animation) => animation.playState !== 'running') &&
+      [...document.querySelectorAll('[role=dialog], [role=menu]')].every(
+        (shown) => getComputedStyle(shown).opacity === '1',
+      ),
   )
   const result = await new AxeBuilder({ page }).withTags(RULES).analyze()
   // The first few places are enough to find the cause

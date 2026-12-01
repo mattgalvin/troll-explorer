@@ -40,7 +40,8 @@ def _assets() -> list[dict[str, Any]]:
 
 
 def _rendition(request: httpx.Request, asset_id: str) -> httpx.Response:
-    name = PHOTOS[asset_id][0]
+    # Made-up photos in quantity all show the same picture
+    name = PHOTOS[asset_id][0] if asset_id in PHOTOS else "wide"
     return httpx.Response(200, content=(PICTURES / f"{name}.jpg").read_bytes())
 
 

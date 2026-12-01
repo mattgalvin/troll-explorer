@@ -23,6 +23,8 @@ from cryptography.x509.oid import NameOID
 from fastapi import FastAPI
 from pydantic import SecretStr
 from sqlalchemy.orm import Session
+from starlette.middleware.gzip import GZipMiddleware
+from starlette.requests import Request
 from starlette.responses import FileResponse, RedirectResponse, Response
 from starlette.types import Receive, Scope, Send
 
@@ -38,6 +40,7 @@ from app.export.site import export_site
 from app.lightroom.models import CONNECTED, AdobeConnection
 from app.main import create_app
 from tests.conftest import migrate
+from tests.e2e.capacity import fill
 from tests.e2e.lightroom import CATALOG, PICTURES, fake_lightroom
 
 APPLICATION = REPO_ROOT / "frontend" / "dist"
@@ -129,6 +132,24 @@ class Harness:
         self.owner_id = owner_id
         self.site = folder / "site"
         self.cache = folder / "image-cache"
+        # The site compressed and over HTTPS, as GitHub Pages sends it
+        self.compressed_site = GZipMiddleware(self.site_file, minimum_size=500)
+
+    async def site_file(self, scope: Scope, receive: Receive, send: Send) -> None:
+        wanted = (self.site / scope["path"].removeprefix(DEFAULT_BASE)).resolve()
+        if wanted.is_dir():
+            wanted /= "index.html"
+        found = wanted.is_relative_to(self.site) and wanted.is_file()
+        response = FileResponse(
+            wanted if found else self.site / "404.html", status_code=200 if found else 404
+        )
+        await response(scope, receive, send)
+
+    def fill(self, request: Request) -> Response:
+        with Session(self.app.state.engine) as db:
+            wanted = request.query_params
+            fill(db, self.owner_id, int(wanted["trolls"]), int(wanted["photos"]))
+        return Response(status_code=204)
 
     def sign_in(self) -> Response:
         with Session(self.app.state.engine) as db:
@@ -155,7 +176,12 @@ class Harness:
         ):
             await self.app(scope, receive, send)
             return
-        if path == "/__test__/sign-in":
+        if path.startswith(DEFAULT_BASE):
+            await self.compressed_site(scope, receive, send)
+            return
+        if path == "/__test__/fill" and scope["method"] == "POST":
+            response = self.fill(Request(scope))
+        elif path == "/__test__/sign-in":
             response = self.sign_in()
         elif path == "/__test__/export" and scope["method"] == "POST":
             response = await self.export()
