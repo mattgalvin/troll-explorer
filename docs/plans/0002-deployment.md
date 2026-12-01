@@ -29,9 +29,9 @@ These parts of the approved requirements stay unmet or unconfirmed:
 | Containers (section 6) | Not met |
 | Packaged to run in containers (section 2.1) | Not met |
 | Documented backup and restore (section 7.4) | Not met |
-| Accessibility, WCAG 2.1 AA (section 7.3) | Not checked |
-| Current browsers, including iOS Safari and Android Chrome (section 7.3) | Not checked systematically |
-| Performance and capacity (section 7.2) | Not checked |
+| Accessibility, WCAG 2.1 AA (section 7.3) | To be checked in [plan 0005](0005-quality-and-security-checks.md) |
+| Current browsers, including iOS Safari and Android Chrome (section 7.3) | To be checked in [plan 0005](0005-quality-and-security-checks.md) |
+| Performance and capacity (section 7.2) | To be checked in [plan 0005](0005-quality-and-security-checks.md) |
 
 The AWS migration relies on container images (requirements section 8), so the packaging work is needed before then.
 
@@ -63,13 +63,7 @@ Can be done before 3.1 for native runs only.
 
 ### 3.3 Quality and security checks
 
-- Accessibility, browser and performance checks, including capacity: 500 trolls, 1,000 visits and 20,000 photos.
-- Check public pages at 360 px width.
-- Reduce the front-end bundle, which the build reports as larger than 500 kB.
-- End-to-end tests with Playwright and a fake Lightroom service: add, publish, view signed out, unpublish. These were planned but have not been written.
-- Security review.
-
-**Done when:** findings are fixed or recorded as accepted.
+Moved to [plan 0005](0005-quality-and-security-checks.md).
 
 ### 3.4 Final walk-through
 
