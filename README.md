@@ -118,8 +118,29 @@ To take the website down, delete the `gh-pages` branch on GitHub.
 
 ## Check
 
+The checks end with browser tests, which need Chromium and its Linux libraries. Install them once,
+and again after updating Playwright:
+
+```bash
+cd frontend && npx playwright install chromium
+```
+
+```bash
+cd frontend && sudo env "PATH=$PATH" npx playwright install-deps chromium
+```
+
+Then run everything:
+
 ```bash
 scripts/check.sh
+```
+
+The browser tests (`frontend/e2e/`) add, publish and withdraw a troll. They run the application on a
+temporary database with a fake Lightroom (`backend/tests/e2e/`), on ports 4600 and 4601, and use
+none of your data or accounts. To run them alone after building the front end:
+
+```bash
+cd frontend && npm run test:e2e
 ```
 
 ## Layout
