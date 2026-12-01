@@ -14,6 +14,21 @@ export default defineConfig(({ command, mode }) => {
   }
   return {
     plugins: [react()],
+    build: {
+      rolldownOptions: {
+        output: {
+          // The libraries under every page, apart: they change less often than the application
+          codeSplitting: {
+            groups: [
+              {
+                name: 'react',
+                test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/,
+              },
+            ],
+          },
+        },
+      },
+    },
     server: {
       // The Adobe redirect address is registered as https://localhost:8443/callback
       host: 'localhost',

@@ -9,7 +9,7 @@
 | [0001](plans/0001-initial-implementation.md) | Initial implementation | Complete | 2026-11-27 | v1.5 |
 | [0002](plans/0002-deployment.md) | Deployment: packaging and hardening | Deferred | 2026-11-30 | v1.5 |
 | [0003](plans/0003-static-site.md) | Static site on GitHub Pages | Complete | 2026-11-30 | v1.5 to v1.6 |
-| [0004](plans/0004-site-enhancements.md) | Site enhancements | In progress | 2026-11-30 | v1.6 to v1.7 |
+| [0004](plans/0004-site-enhancements.md) | Site enhancements | Complete | 2026-11-30 | v1.6 to v1.7 |
 
 ## Conventions
 

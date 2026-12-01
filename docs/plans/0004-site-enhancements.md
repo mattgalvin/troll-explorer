@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | In progress: phases 0 to 4 complete; phase 5 built, to be checked on a phone after publishing. Approved 2026-11-30 |
+| Status | Complete: all phases. The site is published and the owner checked it on a phone. Approved 2026-11-30 |
 | Created | 2026-11-30 |
-| Completed | Not completed |
+| Completed | 2026-12-01 |
 | Requirements | Based on [requirements](../requirements.md) v1.6; produced v1.7 |
 
 ## 1. Items

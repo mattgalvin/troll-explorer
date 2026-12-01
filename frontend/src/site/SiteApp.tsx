@@ -2,8 +2,7 @@ import { Navigate, Route, Routes } from 'react-router'
 import { Frame } from '../components/Frame'
 import { ImageSource } from '../components/ImageSource'
 import { GalleryPage } from '../pages/GalleryPage'
-import { PublicMapPage } from '../pages/PublicMapPage'
-import { PublicVisitPage } from '../pages/PublicVisitPage'
+import { PublicMapPage, PublicVisitPage } from '../pages/publicPages'
 import { type PublicSource, PublicSourceContext } from '../public/source'
 
 /** The static site: the public pages and nothing else. */
