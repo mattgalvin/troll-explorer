@@ -56,7 +56,9 @@ scripts/dev.sh
 ```
 
 Open <https://localhost:8443> and accept the warning about the self-signed certificate. The API
-documentation is at <https://localhost:8443/api/docs>.
+description is at <https://localhost:8443/api/openapi.json>. For an interactive page at
+<https://localhost:8443/api/docs>, set `API_DOCS=true` in `.env`; that page loads scripts from a
+public CDN, which then run with your signed-in access.
 
 Port 8443 matches the registered Adobe redirect address. Stop anything else using it, such as the
 Lightroom viewer.

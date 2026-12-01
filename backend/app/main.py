@@ -25,6 +25,13 @@ from app.visits import routes as visit_routes
 
 logger = logging.getLogger("app.request")
 
+# Sent with every answer: no framing, no guessing of content types, no address passed on
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "same-origin",
+}
+
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
@@ -43,7 +50,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(
         title="Troll Explorer",
         lifespan=lifespan,
-        docs_url="/api/docs",
+        docs_url="/api/docs" if settings.api_docs else None,
         openapi_url="/api/openapi.json",
         redoc_url=None,
     )
@@ -65,6 +72,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     ) -> Response:
         started = time.perf_counter()
         response = await call_next(request)
+        response.headers.update(SECURITY_HEADERS)
+        # Nothing is kept by the browser unless a route says it may be
+        response.headers.setdefault("Cache-Control", "no-store")
         logger.info(
             "request",
             extra={

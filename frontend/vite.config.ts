@@ -34,6 +34,12 @@ export default defineConfig(({ command, mode }) => {
       host: 'localhost',
       port: 8443,
       strictPort: true,
+      // No other site may put the application in a frame
+      headers: {
+        'Content-Security-Policy': "frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
+        'X-Content-Type-Options': 'nosniff',
+        'X-Frame-Options': 'DENY',
+      },
       https: serving ? { cert: readFileSync(certificate), key: readFileSync(key) } : undefined,
       proxy: { '^/(api|auth|callback)(/|\\?|$)': backend },
     },
