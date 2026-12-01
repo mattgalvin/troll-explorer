@@ -34,6 +34,7 @@ export const PHONE = '(max-width: 47.99em), (pointer: coarse) and (max-height: 4
 const black = {
   background: '#000',
   color: '#fff',
+  '--mantine-color-dimmed': '#adb5bd',
   '--mantine-color-default-hover': '#2e2e2e', // behind "Image unavailable"
 } as CSSProperties
 

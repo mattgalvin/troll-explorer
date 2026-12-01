@@ -1,0 +1,23 @@
+/*
+ * Borders that show where a field is, at 3:1 or more against the page (WCAG 2.1 AA).
+ * Mantine's colours for focus, errors and ticked boxes are left alone.
+ */
+:root[data-mantine-color-scheme='light']
+  .mantine-Input-wrapper[data-variant='default']:not([data-error]) {
+  --input-bd: var(--mantine-color-gray-6);
+}
+
+:root[data-mantine-color-scheme='dark']
+  .mantine-Input-wrapper[data-variant='default']:not([data-error]) {
+  --input-bd: var(--mantine-color-dark-2);
+}
+
+:root[data-mantine-color-scheme='light']
+  .mantine-Checkbox-input:not(:checked, :disabled, [data-error]) {
+  border-color: var(--mantine-color-gray-6);
+}
+
+:root[data-mantine-color-scheme='dark']
+  .mantine-Checkbox-input:not(:checked, :disabled, [data-error]) {
+  border-color: var(--mantine-color-dark-2);
+}

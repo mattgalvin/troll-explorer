@@ -75,58 +75,60 @@ export function VisitsPage() {
       ) : query.data.visits.length === 0 ? (
         <Text>{filtered ? 'No visits match these filters.' : 'No visits yet.'}</Text>
       ) : (
-        <Table>
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th>Cover</Table.Th>
-              <Table.Th>Troll</Table.Th>
-              <Table.Th>Date</Table.Th>
-              <Table.Th>Country</Table.Th>
-              <Table.Th>Photos</Table.Th>
-              <Table.Th>Publication</Table.Th>
-              <Table.Th>Actions</Table.Th>
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {query.data.visits.map((visit) => (
-              <Table.Tr key={visit.id}>
-                <Table.Td w={130}>
-                  {visit.cover && (
-                    <PhotoThumb
-                      key={visit.cover.asset_id}
-                      assetId={visit.cover.asset_id}
-                      alt={`Cover of ${visit.troll_name}`}
-                      height={70}
-                      photoWidth={visit.cover.width}
-                      photoHeight={visit.cover.height}
-                    />
-                  )}
-                </Table.Td>
-                <Table.Td>
-                  <Anchor component={Link} to={`/trolls/${visit.troll_id}`}>
-                    {visit.troll_name}
-                  </Anchor>
-                  {visit.title && <Text size="sm">{visit.title}</Text>}
-                </Table.Td>
-                <Table.Td>{visit.visit_date}</Table.Td>
-                <Table.Td>{visit.country}</Table.Td>
-                <Table.Td>{visit.photo_count}</Table.Td>
-                <Table.Td>
-                  <Badge variant="light">{visit.state === 'draft' ? 'Draft' : 'Published'}</Badge>
-                </Table.Td>
-                <Table.Td>
-                  <Anchor
-                    component={Link}
-                    to={`/visits/${visit.id}/edit`}
-                    aria-label={`Edit visit to ${visit.troll_name}`}
-                  >
-                    Edit
-                  </Anchor>
-                </Table.Td>
+        <Table.ScrollContainer minWidth={560}>
+          <Table>
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th>Cover</Table.Th>
+                <Table.Th>Troll</Table.Th>
+                <Table.Th>Date</Table.Th>
+                <Table.Th>Country</Table.Th>
+                <Table.Th>Photos</Table.Th>
+                <Table.Th>Publication</Table.Th>
+                <Table.Th>Actions</Table.Th>
               </Table.Tr>
-            ))}
-          </Table.Tbody>
-        </Table>
+            </Table.Thead>
+            <Table.Tbody>
+              {query.data.visits.map((visit) => (
+                <Table.Tr key={visit.id}>
+                  <Table.Td w={130}>
+                    {visit.cover && (
+                      <PhotoThumb
+                        key={visit.cover.asset_id}
+                        assetId={visit.cover.asset_id}
+                        alt={`Cover of ${visit.troll_name}`}
+                        height={70}
+                        photoWidth={visit.cover.width}
+                        photoHeight={visit.cover.height}
+                      />
+                    )}
+                  </Table.Td>
+                  <Table.Td>
+                    <Anchor component={Link} to={`/trolls/${visit.troll_id}`}>
+                      {visit.troll_name}
+                    </Anchor>
+                    {visit.title && <Text size="sm">{visit.title}</Text>}
+                  </Table.Td>
+                  <Table.Td>{visit.visit_date}</Table.Td>
+                  <Table.Td>{visit.country}</Table.Td>
+                  <Table.Td>{visit.photo_count}</Table.Td>
+                  <Table.Td>
+                    <Badge variant="light">{visit.state === 'draft' ? 'Draft' : 'Published'}</Badge>
+                  </Table.Td>
+                  <Table.Td>
+                    <Anchor
+                      component={Link}
+                      to={`/visits/${visit.id}/edit`}
+                      aria-label={`Edit visit to ${visit.troll_name}`}
+                    >
+                      Edit
+                    </Anchor>
+                  </Table.Td>
+                </Table.Tr>
+              ))}
+            </Table.Tbody>
+          </Table>
+        </Table.ScrollContainer>
       )}
     </Stack>
   )

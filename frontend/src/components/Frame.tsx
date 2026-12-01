@@ -1,7 +1,8 @@
 import { Anchor, AppShell, Container, Group, Text } from '@mantine/core'
-import type { ReactNode } from 'react'
+import { type ReactNode, useRef } from 'react'
 import { Link, Outlet } from 'react-router'
 import { PageArea } from './PageArea'
+import { useTitleFromHeading } from './useTitleFromHeading'
 
 function NavLink({ to, children }: { to: string; children: string }) {
   return (
@@ -20,6 +21,8 @@ interface Props {
 
 /** The header and artist credit around every page, in the application and on the site. */
 export function Frame({ links, notice }: Props) {
+  const page = useRef<HTMLDivElement>(null)
+  useTitleFromHeading(page)
   return (
     <AppShell header={{ height: 60 }} padding="md">
       <AppShell.Header>
@@ -40,14 +43,20 @@ export function Frame({ links, notice }: Props) {
         </Container>
       </AppShell.Header>
       <AppShell.Main>
-        <Container size="lg" px={0}>
+        <Container ref={page} size="lg" px={0}>
           {notice}
           <PageArea>
             <Outlet />
           </PageArea>
           <Text c="dimmed" size="sm" mt="xl">
             The trolls are artworks by{' '}
-            <Anchor href="https://www.thomasdambo.com/" target="_blank" rel="noreferrer" inherit>
+            <Anchor
+              href="https://www.thomasdambo.com/"
+              target="_blank"
+              rel="noreferrer"
+              underline="always"
+              inherit
+            >
               Thomas Dambo
             </Anchor>
             . Troll Explorer is an unofficial personal project.

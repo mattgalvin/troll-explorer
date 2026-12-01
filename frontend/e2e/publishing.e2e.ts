@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test'
+import { clear, SITE } from './data'
 import { expectDrawn, test } from './fixtures'
 
 // A draft is added, published and withdrawn. Each test starts where the one before ended.
@@ -6,7 +7,6 @@ test.describe.configure({ mode: 'serial' })
 
 const NAME = 'Little Sallie'
 const STORY = 'We found her behind the reeds.'
-const SITE = 'http://localhost:4601/troll-explorer/'
 
 let trollPage = ''
 let visitId = ''
@@ -20,6 +20,7 @@ async function photos(page: Page) {
 }
 
 test('the owner adds a troll from an album and saves a draft', async ({ owner }) => {
+  await clear(owner)
   await owner.goto('/trolls/new')
   await owner.getByRole('link', { name: NAME }).click()
 
@@ -138,4 +139,7 @@ test('unpublishing removes it from the application and the next site', async ({
   await expect(visitor.getByText('No visits published yet.')).toBeVisible()
   await visitor.goto(`${SITE}gallery/${visitId}`)
   await expect(visitor.getByText('Visit not found')).toBeVisible()
+
+  // Leave nothing for the tests that follow, such as the same ones in another browser
+  await clear(owner)
 })

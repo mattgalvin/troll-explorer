@@ -135,12 +135,20 @@ Then run everything:
 scripts/check.sh
 ```
 
-The browser tests (`frontend/e2e/`) add, publish and withdraw a troll. They run the application on a
-temporary database with a fake Lightroom (`backend/tests/e2e/`), on ports 4600 and 4601, and use
-none of your data or accounts. To run them alone after building the front end:
+The browser tests (`frontend/e2e/`) add, publish and withdraw a troll, and check each page against
+automated accessibility rules, in light and dark, on narrow screens and with the keyboard. They run
+the application on a temporary database with a fake Lightroom (`backend/tests/e2e/`), on ports 4600
+and 4601, and use none of your data or accounts. To run them alone after building the front end:
 
 ```bash
 cd frontend && npm run test:e2e
+```
+
+They run in Chromium. To run them in Firefox and WebKit too, install those once (as above, naming
+`firefox webkit`), then:
+
+```bash
+cd frontend && npm run test:browsers
 ```
 
 ## Layout
