@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | Approved, v1.7 |
-| Date | 2026-11-30 |
+| Status | Approved, v1.8 |
+| Date | 2026-12-01 |
 | Plans | See the [document index](README.md) |
 
 Priorities: **Must** (required for the first release), **Should** (expected, can slip), **Could** (optional).
@@ -261,8 +261,8 @@ All entities record creation and update times.
 
 - Public page text and layout are usable within 2.5 seconds on a typical 4G connection; image load time also depends on Adobe.
 - Images are served at a size suited to the screen and loaded as needed.
-- Capacity of the application: at least 500 trolls, 1,000 visits and 20,000 photos.
-- The static site is limited by GitHub Pages to 1 GB, about 900 photos at the sizes measured on 2026-11-30. It does not meet the capacity above. If it is outgrown, change the image sizes or find another way to publish.
+- Capacity of the application: at least 200 trolls, each with one visit of 10 photos (200 visits and 2,000 photos).
+- The static site is limited by GitHub Pages to 1 GB, about 900 photos at the sizes measured on 2026-11-30. The capacity above does not apply to it. If it reaches the limit, it moves to new hosting.
 
 ### 7.3 Usability and accessibility
 
@@ -398,3 +398,6 @@ Script: `spikes/lightroom_probe`. Sample: 50 photos from the 3 albums in the "Th
 | 2026-11-30 | Visit list | Troll order by default; still sortable by date |
 | 2026-11-30 | Phone photo viewer (adds to the 2026-11-27 viewer entry) | Full screen on phones; the dialog stays elsewhere. Zoom is not explicitly supported |
 | 2026-11-30 | Approval | Requirements v1.7 approved with [plan 0004](plans/0004-site-enhancements.md) |
+| 2026-12-01 | Capacity (replaces 500 trolls, 1,000 visits and 20,000 photos) | 200 trolls, one visit each, 10 photos per visit. Fewer than 200 trolls exist, and a second visit is very unlikely |
+| 2026-12-01 | Site hosting (replaces in part the 2026-11-30 site size entry) | The capacity figures are for testing the local application. If the site reaches the 1 GB limit, it moves to new hosting |
+| 2026-12-01 | Approval | Requirements v1.8: the capacity and site hosting changes |
