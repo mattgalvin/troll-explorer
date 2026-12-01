@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In progress: phases 0 to 4 complete. Approved 2026-11-30 |
+| Status | In progress: phases 0 to 4 complete; phase 5 built, to be checked on a phone after publishing. Approved 2026-11-30 |
 | Created | 2026-11-30 |
 | Completed | Not completed |
 | Requirements | Based on [requirements](../requirements.md) v1.6; produced v1.7 |
@@ -166,8 +166,9 @@ One branch and pull request each, merged after review. Every phase passes `scrip
 change the database, which holds the only copy of the stories and captions.
 
 **Checking on a real phone (phase 5):** the application and site preview are reachable only
-from this computer, so the check may have to follow publishing. How to check is settled at the
-start of the phase.
+from this computer. The owner decided on 2026-11-30 to check on the live site, so phase 5 is
+merged and published (phase 6) before its check. Problems found are fixed in a further change
+and published again, and only then are phases 5 and 6 complete.
 
 ## 5. Risks
 
