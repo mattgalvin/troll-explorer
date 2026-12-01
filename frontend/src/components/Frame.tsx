@@ -1,6 +1,7 @@
 import { Anchor, AppShell, Container, Group, Text } from '@mantine/core'
 import type { ReactNode } from 'react'
 import { Link, Outlet } from 'react-router'
+import { PageArea } from './PageArea'
 
 function NavLink({ to, children }: { to: string; children: string }) {
   return (
@@ -39,7 +40,9 @@ export function Frame({ links, notice }: Props) {
       <AppShell.Main>
         <Container size="lg" px={0}>
           {notice}
-          <Outlet />
+          <PageArea>
+            <Outlet />
+          </PageArea>
           <Text c="dimmed" size="sm" mt="xl">
             The trolls are artworks by{' '}
             <Anchor href="https://www.thomasdambo.com/" target="_blank" rel="noreferrer" inherit>

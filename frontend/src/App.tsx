@@ -6,23 +6,24 @@ import { serverSource } from './api/public'
 import { ImageSource } from './components/ImageSource'
 import { Layout } from './components/Layout'
 import { SignInProblem } from './components/SignInProblem'
-import { AddVisitPage } from './pages/AddVisitPage'
-import { ChangeAlbumPage } from './pages/ChangeAlbumPage'
-import { EditTrollPage } from './pages/EditTrollPage'
-import { EditVisitPage } from './pages/EditVisitPage'
-import { MapPage } from './pages/MapPage'
-import { VisitsPage } from './pages/VisitsPage'
-import { AlbumPage } from './pages/AlbumPage'
 import { GalleryPage } from './pages/GalleryPage'
-import { PreviewPage } from './pages/PreviewPage'
-import { PublicMapPage } from './pages/PublicMapPage'
-import { PublicVisitPage } from './pages/PublicVisitPage'
-import { LightroomPage } from './pages/LightroomPage'
-import { NewTrollPage } from './pages/NewTrollPage'
-import { ReviewTrollPage } from './pages/ReviewTrollPage'
-import { StatusPage } from './pages/StatusPage'
-import { TrollPage } from './pages/TrollPage'
-import { TrollsPage } from './pages/TrollsPage'
+import { PublicMapPage, PublicVisitPage } from './pages/publicPages'
+import {
+  AddVisitPage,
+  AlbumPage,
+  ChangeAlbumPage,
+  EditTrollPage,
+  EditVisitPage,
+  LightroomPage,
+  MapPage,
+  NewTrollPage,
+  PreviewPage,
+  ReviewTrollPage,
+  StatusPage,
+  TrollPage,
+  TrollsPage,
+  VisitsPage,
+} from './pages/ownerPages'
 import { PublicSourceContext } from './public/source'
 
 export function AppRoutes() {
