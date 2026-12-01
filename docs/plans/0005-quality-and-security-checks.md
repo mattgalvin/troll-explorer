@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In progress: phases 0 to 2 complete; phase 3's findings are fixed or accepted, and the owner's browsers are still to check. Approved 2026-12-01 |
+| Status | In progress: phases 0 to 3 complete; phase 4 measured, with no findings. Approved 2026-12-01 |
 | Created | 2026-12-01 |
 | Completed | Not completed |
 | Requirements | Based on [requirements](../requirements.md) v1.7; produced v1.8 (capacity) |
@@ -165,11 +165,43 @@ All against made-up data. 158 browser tests pass in Chromium, Firefox and WebKit
 | Narrow screens and zoom | Public pages do not scroll sideways at 360 or 320 px; owner pages do not at 640 px (200% zoom). Findings 20 and 22 |
 | Text spacing | Public pages at 360 px with wider spacing. Finding 22 |
 | Field and checkbox borders | Finding 21 |
-| Browsers | Playwright's Chromium, Firefox and WebKit. The owner's real browsers: not yet checked |
+| Browsers | Playwright's Chromium, Firefox and WebKit. On 2026-12-01 the owner checked the published site in a desktop browser, at desktop and 360 px widths, and on a Samsung S24 phone: all worked. Those are the real devices available; Safari, including on iOS, was not checked on a real device |
 
 Not checked: screen readers; adding and editing with the keyboard from start to finish; dragging,
 which has keyboard tests of its own in the front-end tests; and whether photo captions and
 descriptions are meaningful.
+
+### Phase 4 results (2026-12-01)
+
+Measured on the owner's computer with the built front end, a temporary database, the fake
+Lightroom service and Chromium. Page times are the middle of three loads in a new browser, until
+the page's text and layout can be used. 4G is as in section 4, applied by the browser. The static
+site was served compressed over HTTPS by the test server, not by GitHub Pages. **No finding:**
+every limit is met.
+
+**Public pages on simulated 4G** (limit 2.5 seconds):
+
+| Page | Static site, today's size | Application, today's size | Application, capacity |
+|---|---|---|---|
+| Gallery | 0.7 s | 1.8 s | 1.9 s |
+| Visit | 1.3 s | 2.4 s | 2.4 s |
+| Map | 1.3 s | 1.9 s | 2.0 s |
+
+Today's size is 7 trolls with 9 photos each. The static site is what internet visitors use; the
+application is not reachable from the internet and does not compress what it sends.
+
+**Capacity** (200 trolls, 200 visits, 2,000 photos, no slowed connection):
+
+| Measure | Result |
+|---|---|
+| Public and owner requests | 5 to 24 ms, at most 58 kB |
+| Gallery, visit and troll pages | 0.1 to 1.1 s |
+| Both maps, **Manage trolls** and Visits | About 0.9 s |
+| Dragging a troll | A frame every 17 ms, with no longer gap; the new order saved in 0.2 s |
+| Images | Loaded as needed: **Manage trolls** and Visits asked for about 40 of 200 covers before scrolling |
+
+Not measured: the time Adobe takes to supply images; a slower processor, such as a phone's; the
+development server that `scripts/dev.sh` runs; and the site on GitHub Pages itself.
 
 ## 7. Risks
 
