@@ -26,6 +26,14 @@ minutes. While working, run only what you need:
 | `frontend/` | `npm run lint && npm run format && npm run typecheck` | Lint, format, types |
 | `frontend/` | `npm run build && npm run build:site && npm run test:e2e` | Browser tests, which use the built files |
 
+## Git
+
+- Never commit or push to `main` directly. Work on a branch and open a pull request to `main`.
+- CI (`.github/workflows/ci.yml`) must pass before merging. The ruleset for `main` requires its
+  jobs (`backend`, `frontend` and `end-to-end`) by name, so update the ruleset when a job is added,
+  renamed or removed.
+- The owner merges pull requests.
+
 ## How it fits together
 
 - `backend/app/` has one package per area (`auth`, `lightroom`, `trolls`, `visits`, `public`,
