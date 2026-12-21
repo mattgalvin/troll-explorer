@@ -9,6 +9,7 @@ permissions:
   contents: read
 
 jobs:
+  # The ruleset for main requires these jobs by name. Update it when you add, rename or remove one.
   backend:
     runs-on: ubuntu-latest
     defaults:
