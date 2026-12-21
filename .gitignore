@@ -31,3 +31,7 @@ test-results/
 
 # probe output (contains library details)
 spikes/lightroom_probe/results.md
+
+# Claude Code: personal settings and worktrees
+.claude/settings.local.json
+.claude/worktrees/
